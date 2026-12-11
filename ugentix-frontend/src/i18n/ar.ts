@@ -1331,3 +1331,18 @@ Object.assign(AR_TEXT, {
   'Something went wrong.': 'حدث خطأ.',
   'This simulation does not exist.': 'هذه المحاكاة غير موجودة.',
 });
+
+
+Object.assign(AR_TEXT, {
+  'Enter your website and test goal. AI agents explore the site in a browser and report what they find.': 'أدخل رابط موقعك وهدف الاختبار. يستكشف وكلاء الذكاء الاصطناعي الموقع عبر المتصفح ويعرضون ما يكتشفونه.',
+  'Let AI virtual users test your website before launch.': 'دع المستخدمين الافتراضيين المدعومين بالذكاء الاصطناعي يختبرون موقعك قبل إطلاقه.',
+  'UGENTIX. AI-powered browser testing for web applications.': 'UGENTIX. اختبار تطبيقات الويب عبر المتصفح بمساعدة الذكاء الاصطناعي.',
+  'UGENTIX runs browser-based tests, records what the agents encounter and organizes findings in reports.': 'يشغّل UGENTIX اختبارات عبر المتصفح، ويسجل ما يواجهه الوكلاء، وينظم النتائج في تقارير.',
+});
+
+Object.assign(AR_TEXT, {
+  'Explorer Agent': 'وكيل الاستكشاف',
+  'Goal-Oriented Agent': 'الوكيل الموجّه بالأهداف',
+  'Frustrated Agent': 'وكيل رصد العوائق',
+  'Accessibility Agent': 'وكيل إمكانية الوصول',
+});

@@ -66,7 +66,7 @@ Try it without any website of your own: in a third terminal run `python tests/sa
 Private/localhost targets are blocked otherwise.
 
 Tests: `cd ugentix-backend && python -m pytest -q` (58 tests; the LLM tests use a mock provider, no key and no network). Frontend: `npm run build` (type-check + build).
-Frontend `.env` (already set): `VITE_AUTH_MODE=real`, `VITE_DATA_MODE=real`, `VITE_API_URL=http://localhost:8000`. Set both modes to `mock` to get the old demo UI.
+Frontend `.env` (already set): `VITE_AUTH_MODE=real`, `VITE_DATA_MODE=real`, ``. Set both modes to `mock` to get the old demo UI.
 
 ## Deploy
 

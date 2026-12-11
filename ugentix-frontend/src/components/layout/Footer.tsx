@@ -23,7 +23,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="container footer__bottom">
-        <p>© {new Date().getFullYear()} UGENTIX. Currently in the planning and design phase.</p>
+        <p>© {new Date().getFullYear()} UGENTIX. AI-powered browser testing for web applications.</p>
       </div>
     </footer>
   );

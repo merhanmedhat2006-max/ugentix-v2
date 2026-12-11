@@ -20,7 +20,7 @@ export interface AgentProfile {
 export const AGENT_PROFILES: Record<AgentType, AgentProfile> = {
   ExplorerAgent: {
     agent_type: 'ExplorerAgent',
-    name: 'ExplorerAgent',
+    name: 'Explorer Agent',
     role: 'Website exploration',
     description: 'Explores website pages and available features, and examines navigation paths and interactions.',
     image: explorerImg,
@@ -28,7 +28,7 @@ export const AGENT_PROFILES: Record<AgentType, AgentProfile> = {
   },
   GoalOrientedAgent: {
     agent_type: 'GoalOrientedAgent',
-    name: 'GoalOrientedAgent',
+    name: 'Goal-Oriented Agent',
     role: 'Goal completion',
     description: 'Attempts predefined user goals, follows configured workflows, and records successful and unsuccessful tasks.',
     image: goalOrientedImg,
@@ -36,7 +36,7 @@ export const AGENT_PROFILES: Record<AgentType, AgentProfile> = {
   },
   FrustratedAgent: {
     agent_type: 'FrustratedAgent',
-    name: 'FrustratedAgent',
+    name: 'Frustrated Agent',
     role: 'Friction detection',
     description: 'Simulates low tolerance for friction and helps detect confusing interactions and repeated failures.',
     image: frustratedImg,
@@ -44,7 +44,7 @@ export const AGENT_PROFILES: Record<AgentType, AgentProfile> = {
   },
   AccessibilityAgent: {
     agent_type: 'AccessibilityAgent',
-    name: 'AccessibilityAgent',
+    name: 'Accessibility Agent',
     role: 'Accessibility evaluation',
     description: 'Evaluates accessibility-related interactions, keyboard navigation, labels and accessible names.',
     image: accessibilityImg,
