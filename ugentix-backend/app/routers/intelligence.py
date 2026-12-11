@@ -1,0 +1,131 @@
+"""The reasoning layer over a finished run: graph read, market read, plan, next actions, evaluation.
+
+Everything returned here is computed from what the run recorded, plus whatever a market search actually returned.
+When a dependency or a credential is missing the section says so instead of filling the gap.
+"""
+import logging
+from typing import Any
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..deps import current_user
+from ..errors import not_found
+from ..models import Application, Issue, User
+from ..services.data import get_sim, has_report, ser_issue, simulation_id_from_report
+from ai_engine.intelligence import analyse
+from ai_engine.report import group_findings
+
+log = logging.getLogger("ugentix.intelligence")
+router = APIRouter(prefix="/api", tags=["intelligence"])
+
+_CACHE: dict[tuple, dict] = {}
+
+
+def _steps(sim) -> list[dict]:
+    """The run's actions in the shape the graph builder reads, with the description the visitor saw."""
+    descriptions = {(s.get("agent_id"), s.get("timestamp")): s.get("action")
+                    for s in (sim.journey_steps or [])}
+    out = []
+    for action in sim.actions or []:
+        info = action.get("error_info") or {}
+        out.append({
+            "agent_id": action.get("agent_id"),
+            "action_type": action.get("action_type") or "action",
+            "description": descriptions.get((action.get("agent_id"), action.get("timestamp")))
+            or action.get("action_type") or "action",
+            "page_url": action.get("page_url") or "",
+            "ok": action.get("action_result") == "success",
+            "error_code": info.get("code") or info.get("error_code"),
+            "message": info.get("message") or "",
+        })
+    return out
+
+
+def _findings(sim, issues: list[Issue]) -> tuple[list[dict], str]:
+    """The grouped findings, with their defect codes when the run stored them."""
+    summary = sim.report_summary or {}
+    stored = summary.get("findings") or []
+    if stored and all(f.get("code") for f in stored):
+        return stored, "stored"
+    rows = [ser_issue(i) for i in issues]
+    return group_findings(rows), ("regrouped from issue rows" if rows else "none")
+
+
+def _evidence(report) -> list[dict]:
+    """Market evidence in the flat shape the retrieval layer reads, keeping provenance on every row."""
+    rows = []
+    for item in getattr(report, "evidence", []) or []:
+        rows.append({
+            "id": getattr(item, "id", "") or f"ev-{len(rows)}",
+            "url": getattr(item, "source_url", ""),
+            "domain": (getattr(item, "source_url", "") or "").split("//")[-1].split("/")[0],
+            "title": getattr(item, "publisher", "") or getattr(item, "claim", "")[:120],
+            "snippet": getattr(item, "claim", "") or getattr(item, "quote", ""),
+            "tier": getattr(item, "source_type", ""),
+            "retrieved_at": getattr(item, "retrieved_at", ""),
+            "verified": getattr(item, "status", "") == "verified",
+            "confidence": getattr(item, "confidence", 0.0),
+        })
+    return rows
+
+
+def _market(application: Application, query: str, product: str) -> tuple[list[dict], dict]:
+    """Run the real market pipeline for this product, or say why there is no evidence."""
+    from ai_engine.market.client import MarketBrief, MarketIntelligence
+    from ai_engine.market.types import SearchUnavailable
+
+    key = ("market", query, product)
+    if key in _CACHE:
+        return _CACHE[key]
+    try:
+        client = MarketIntelligence()
+        brief = MarketBrief(product=product, queries=[query], max_sources=6)
+        report = client.research(brief)
+        rows = _evidence(report)
+        meta = {"status": report.status, "sources_read": sum(1 for s in report.sources if s.ok),
+                "queries": report.queries, "notes": report.notes[:4]}
+    except SearchUnavailable as exc:
+        rows, meta = [], {"status": "unavailable", "reason": "no search provider is configured", "detail": str(exc)[:160]}
+    except Exception as exc:
+        log.warning("market layer failed: %s", exc)
+        rows, meta = [], {"status": "failed", "reason": type(exc).__name__, "detail": str(exc)[:160]}
+    _CACHE[key] = (rows, meta)
+    return rows, meta
+
+
+@router.get("/reports/{report_id}/intelligence")
+def report_intelligence(report_id: str, market: bool = False, query: str = "", budget_hours: float = 40.0,
+                        user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """The whole reasoning bundle for one report: graph, market, plan, next actions, evaluation, provenance."""
+    sim_id = simulation_id_from_report(report_id)
+    if not sim_id:
+        raise not_found("This report does not exist.")
+    sim = get_sim(db, user, sim_id)
+    if not has_report(sim):
+        raise not_found("This report is not ready yet.")
+    application = db.get(Application, sim.application_id)
+    issues = list(db.scalars(select(Issue).where(Issue.simulation_id == sim_id)))
+    findings, source = _findings(sim, issues)
+    steps = _steps(sim)
+    summary = sim.report_summary or {}
+    pages = list(summary.get("pages") or []) or sorted({s["page_url"] for s in steps if s["page_url"]})
+
+    evidence: list[dict] = []
+    market_meta: dict[str, Any] = {"status": "not_requested"}
+    if market and query.strip():
+        evidence, market_meta = _market(application, query.strip(), application.application_name)
+
+    questions = [f"{f.get('code')} {f.get('description', '')}"[:200] for f in findings[:6]]
+    bundle = analyse({"target_url": application.target_url, "pages": pages, "steps": steps, "findings": findings,
+                      "budget_minutes": 10.0},
+                     market_evidence=evidence, market_questions=questions, product=application.application_name,
+                     budget_hours=float(budget_hours))
+    bundle["report_id"] = report_id
+    bundle["simulation_id"] = sim_id
+    bundle["application_name"] = application.application_name
+    bundle["findings_source"] = source
+    bundle["market_request"] = market_meta
+    return bundle

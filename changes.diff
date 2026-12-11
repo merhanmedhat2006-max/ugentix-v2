@@ -1,0 +1,1567 @@
+diff --git a/.github/workflows/windows-portable.yml b/.github/workflows/windows-portable.yml
+index 2fb6e82..94b4a09 100644
+--- a/.github/workflows/windows-portable.yml
++++ b/.github/workflows/windows-portable.yml
+@@ -39,6 +39,7 @@ jobs:
+           --paths .
+           --collect-all uvicorn --collect-all fastapi --collect-all starlette
+           --collect-submodules app --collect-submodules ai_engine
++          --collect-data ai_engine
+           packaging/server_entry.py
+ 
+       - name: Assemble the portable folder
+diff --git a/REVIEWER-NOTES.md b/REVIEWER-NOTES.md
+new file mode 100644
+index 0000000..dc09ec2
+--- /dev/null
++++ b/REVIEWER-NOTES.md
+@@ -0,0 +1,91 @@
++# Wiring the cognitive, graph and optimizer packages into a real run
++
++**الخلاصة:** التشغيل بقى بيمشي على الـpersonas: الموديل بيقترح كام اختيار ويدي كل واحد تقييم، والـpersona هي اللي
++بتختار بالحساب وبتسجّل قرارها، وبتنسحب لو مفيش حاجة تستاهل. الريبورت بقى فيه قسم بيقول المشكلة دي لمين، وكل
++مشكلة بقى عليها اسم كل الأجنتس اللي شافوها مش أول واحد بس. الاختبارات كلها عدّت: ٣٤٦ passed و٤ skipped.
++
++This note is for whoever reviews the change. It says what moved, what to check, and what was deliberately left out.
++
++## What changed, in one paragraph
++
++Each agent still makes **one model call per step**. That call now returns a few candidate actions, each rated by the
++model, plus the page review (so the separate review call is gone: the same call count, more information). The
++persona that represents the agent then does the choosing: it updates its beliefs from what the page showed, shifts
++its weights, scores every option with a weighted sum, picks the best, records the whole thing as a step event, and
++gives up if the best option on the page is worth less than its own threshold. At the end of the run the engine builds
++a behaviour graph from the steps, classifies every friction as universal / persona-specific / insufficient-evidence,
++and solves a small "what to fix first" problem under an effort budget. All of it lands in the report.
++
++## The five things worth checking
++
++1. **The persona really decides, not the model.** In `ai_engine/agents/base.py`, `choose_with_persona` takes the
++   model's options, hands them to `CognitiveAgent.choose`, and executes whatever comes back. The model's rating only
++   narrows the field: options rated more than `RATING_BAND` (0.15) below the model's own best are dropped, then the
++   persona's arithmetic picks among what is left. Look at a step event in `agent_events`: `option_scores` shows every
++   score, `chosen` shows the winner, `weights` shows the arithmetic that produced them.
++
++2. **The surrender rule is the interesting behaviour.** A persona leaves when the best option on a page scores below
++   its threshold. Two guard rails keep that honest: it cannot surrender before `SURRENDER_MIN_STEPS` (3) steps, and
++   the surrender is recorded as a step event with the score and the bar in it. In the sample-site run the impatient
++   persona gives up on the home page at step 3; the others do not. That is the paper's claim in one line, and it is
++   worth checking that it is the persona's threshold doing it, not a fixed rule.
++
++3. **Attribution.** The old de-duplication kept the first agent's name and dropped everyone else's
++   (`detector.py:50`). Now `IssueDetector.analyze_all` returns the new findings *and* every finding the agent
++   touched: a defect a second agent hits adds that agent to `Finding.agents` and updates the existing issue row
++   (`related_agents`) instead of creating a second row. Check `Issue.related_agents` in the database and
++   `summary["issues_by_agent"]` in the report.
++
++4. **The comparison section.** `summary["persona_comparison"]` holds the classification counts, one headline line per
++   friction point ("page | kind (cause) -> persona_specific: 1/4 [price_seeker]"), the surrender map, and the
++   feature that hurt most. `insufficient_evidence` is the honest bucket: one persona reached the page, or not every
++   persona did. If a page shows up there, the run did not have enough personas on it to make a claim.
++
++5. **Nothing new can fail a run.** The graph, the comparison and the plan are each built in their own try/except; a
++   failure becomes a note in the report and the simulation still completes. Persona loading is the same: if the
++   persona files are missing, the engine falls back to the model's own pick, exactly as before.
++
++## The database
++
++Three columns, added the same way the project already adds columns (`app/database.py`, `ADDED_COLUMNS`, run at
++startup, idempotent, no migration framework):
++
++| table | column | what it holds |
++| --- | --- | --- |
++| `simulations` | `agent_events` | one row per cognitive step: option scores, the choice, belief deltas, frictions |
++| `simulations` | `persona_comparison` | the same comparison that is in `summary.persona_comparison` |
++| `issues` | `related_agents` | every agent that hit the issue, not only the first |
++
++`GET /api/reports/{id}` now also returns `agent_events`. `ser_issue` returns `related_agents` when it is set.
++
++## Tests
++
++`python -m pytest tests/ -q` → **346 passed, 4 skipped** (78 s). The four skips need optional packages that are not
++installed here: networkx (one graph test), OR-Tools (the solver's cross-check) and sentence-transformers (the two
++neural embedding tests).
++
++New: `tests/test_cognitive_wiring.py` (23 tests, no browser) covers persona choice, scoring, the rating band, the
++surrender guard, the decider's new reply shape, attribution, the report sections and the migration. The browser
++suites (`test_engine.py`, `test_llm.py`) now run through the new seam and still pass unchanged.
++
++## One change outside the brief, and why
++
++`ai_engine/llm/client.py`: the call budget now counts **attempts**, not only answered calls, and a refused connection
++is no longer retried. Before this, a run pointed at a dead endpoint retried every step for minutes
++(`test_agent_falls_back_when_every_call_fails` took over four minutes; the Phase 0 audit killed it at 100 s). With the
++fix that test takes about a second and the whole suite finishes in under two minutes. The behaviour it tests is
++unchanged: failures are still counted, the run still falls back to rules, and the note still says so.
++
++## What is not wired yet
++
++- **The semantic/evidence package** (`ai_engine/semantic/`) is in the tree, unchanged, but nothing calls it. Attaching
++  evidence to issues is the next increment: the issue endpoint still returns a hardcoded empty evidence list
++  (`routers/reports.py:60`).
++- **The rule-based path** does not go through the personas. There is no model proposing options there, so there is
++  nothing to score; the rule agents behave exactly as before. A run with no API key therefore produces an empty
++  comparison section, which the report shows as empty rather than pretending otherwise.
++- **The graph is rebuilt per run** and not yet stored or compared between runs. `ai_engine/graph/snapshot.py` has the
++  snapshot/diff machinery for that; it needs a table and a UI to be worth anything.
++- **The Windows build**: the persona JSON files are data, not Python, so `--collect-data ai_engine` was added to
++  `.github/workflows/windows-portable.yml`. The workflow itself was not run here (no Windows runner), so that line is
++  the one thing to watch on the next release.
+diff --git a/ugentix-backend/ai_engine/agents/base.py b/ugentix-backend/ai_engine/agents/base.py
+index f2c5a1c..e4ea1c8 100644
+--- a/ugentix-backend/ai_engine/agents/base.py
++++ b/ugentix-backend/ai_engine/agents/base.py
+@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
+ from typing import Callable
+ 
+ from ..browser import BrowserSession, normalize, same_origin
++from ..cognitive_bridge import CognitiveAgent
+ from ..llm.analysis import LLMAnalyzer
+ from ..llm.client import LLMClient
+ from ..llm.decider import Decision, LLMDecider
+@@ -46,6 +47,14 @@ class BaseAgent:
+         self.decider = (LLMDecider(ctx.llm, self.agent_type, self.persona, ctx.base_url, allow_risky, allow_submit)
+                         if ctx.llm is not None and ctx.llm.ready else None)
+         self.reviewed_pages: set[str] = set()
++        self.last_load_ms: float | None = None
++        # The persona this agent plays, as data: weights, beliefs, a surrender threshold. It scores the model's
++        # options and records every decision (ai_engine/cognitive). None = personas unavailable: the model's own
++        # pick is used unchanged.
++        try:
++            self.cog = CognitiveAgent(agent_id, self.agent_type, self.cfg)
++        except Exception:  # a broken persona file must never stop a simulation
++            self.cog = None
+ 
+     # settings: agent-level overrides simulation-level
+     def setting(self, key: str, default):
+@@ -103,6 +112,7 @@ class BaseAgent:
+     def note_page(self, url: str, load_ms=None, ttfb_ms=None) -> None:
+         if load_ms is None:
+             load_ms = self.b._timing(0)[0]
++        self.last_load_ms = load_ms
+         self.ctx.perf.record_page(url, load_ms, ttfb_ms, self.b.paint_timing())
+         if normalize(url) not in self.ctx.visited_pages:
+             self.ctx.visited_pages.append(normalize(url))
+@@ -163,21 +173,64 @@ class BaseAgent:
+         return out[:40]
+ 
+     def page_state(self, obs: Observation, objective: str, step: int, history: list[dict], **extra) -> dict:
+-        return {
++        state = {
+             "step": step, "objective": objective, "visited_pages": self.ctx.visited_pages[-20:],
+             "page": {"url": obs.url, "title": obs.title[:120], "headings": obs.headings[:10], "text": obs.text[:900]},
+             "elements": self.catalog(obs), "history": history[-8:], **extra,
+         }
++        if self.cog is not None and self.cog.enabled:
++            p = self.cog.persona
++            state["persona"] = {"id": p.id, "name": p.name, "cares_most_about": list(p.top_features(2)),
++                                "gives_up_below": p.surrender_threshold,
++                                "beliefs": {n: round(v, 3) for n, v in self.cog.state.probabilities().items()}}
++        return state
+ 
+     def decide(self, objective: str, obs: Observation, step: int, history: list[dict], **extra) -> Decision | None:
+-        """One model call. None means the LLM is not available: the caller falls back to its rule-based path."""
++        """One model call for this step: the model proposes and rates options and reviews the page in the same reply.
++
++        The persona then chooses among the options it proposed (ai_engine/cognitive): its beliefs move on what this
++        page showed, its weights shift, its arithmetic picks, and the choice is recorded as a step event. If the
++        best option on the page is worth less than the persona's threshold, the agent gives up here.
++
++        None means the LLM is not available: the caller falls back to its rule-based path.
++        """
+         if not self.decider:
+             return None
+-        d = self.decider.decide(objective, self.page_state(obs, objective, step, history, **extra))
+-        if d is None and self.ctx.llm is not None:
+-            self.ctx.llm.fallback_steps += 1
++        reply = self.decider.propose(objective, self.page_state(obs, objective, step, history, **extra))
++        if reply is None:
++            if self.ctx.llm is not None:
++                self.ctx.llm.fallback_steps += 1
++            return None
++        self.note_findings(obs, reply.findings)
++        return self.choose_with_persona(reply, obs, step)
++
++    def choose_with_persona(self, reply, obs: Observation, step: int) -> Decision:
++        """The persona's decision among the model's options, or the model's own pick when personas are unavailable."""
++        model_pick = reply.chosen
++        if self.cog is None or not self.cog.enabled or not reply.decisions:
++            return model_pick
++        options = [{"id": str(i), "action": d.action, "label": d.label or d.action, "rating": d.rating}
++                   for i, d in enumerate(reply.decisions)]
++        chosen, event = self.cog.choose(obs, options, step, load_ms=self.last_load_ms)
++        if chosen is None or event is None:
++            return model_pick
++        d = reply.decisions[int(chosen["id"])]
++        d.persona_id, d.utility = self.cog.persona_id, event.chosen_utility
++        if event.surrendered:
++            return Decision("finish", success=False, thought=d.thought, persona_id=self.cog.persona_id,
++                            reason=(f'{self.cog.persona.name} gave up on this page: the best option '
++                                    f'("{event.chosen_label or d.action}") scored {event.chosen_utility:.2f} '
++                                    f'against a bar of {event.threshold:.2f}.'))
+         return d
+ 
++    def note_findings(self, obs: Observation, findings: list[dict]) -> None:
++        """The page review folded into the decision reply: one review per page per agent, as before."""
++        if not findings or normalize(obs.url) in self.reviewed_pages:
++            return
++        self.reviewed_pages.add(normalize(obs.url))
++        for f in findings:
++            self.check("llm_finding", obs.url, issue_type=f["issue_type"], severity=f["severity"], text=f["text"])
++
+     def label_for(self, target: int | None, obs: Observation) -> str:
+         for e in obs.links + obs.buttons + obs.inputs:
+             if e.get("i") == target:
+@@ -191,12 +244,23 @@ class BaseAgent:
+         return text[:240]
+ 
+     def apply(self, d: Decision, obs: Observation, purpose: str = "") -> dict:
++        """Executes one validated decision, records it, and tells the persona layer whether it worked."""
++        result = self._apply(d, obs, purpose)
++        if self.cog is not None and self.cog.enabled and not d.blocked:
++            self.cog.note_result(bool(result.get("ok")))
++        return result
++
++    def _apply(self, d: Decision, obs: Observation, purpose: str = "") -> dict:
+         """Executes one validated decision and records it. Returns {ok, changed, navigated, url, blocked}."""
+         if d.blocked:
+             self.log("safety_block", f"Blocked an unsafe proposal: {d.blocked}.", obs.url, False, "BLOCKED_ACTION",
+                      d.blocked, covered=True, llm=True, thought=d.thought)
+             return {"ok": False, "changed": False, "navigated": False, "url": obs.url, "blocked": True}
+         meta = {"llm": True, "thought": d.thought, "purpose": purpose}
++        if d.persona_id:
++            meta["persona_id"] = d.persona_id
++        if d.utility is not None:
++            meta["utility"] = round(float(d.utility), 4)
+         if d.action == "click":
+             before = self.b.page.url
+             r = self.b.click(int(d.target))
+@@ -234,7 +298,13 @@ class BaseAgent:
+         return {"ok": False, "changed": False, "navigated": False, "url": obs.url}
+ 
+     def llm_review_page(self, obs: Observation, step: int = 0) -> None:
+-        """One LLM read of the page as a real user, once per page per agent. Findings go to the Issue Detector."""
++        """One LLM read of the page as a real user, once per page per agent. Findings go to the Issue Detector.
++
++        With a decider configured this costs nothing: the review arrives inside the decision reply
++        (see ``note_findings``), so this method is only the fallback for a caller that has an analyzer but no decider.
++        """
++        if self.decider is not None:
++            return
+         if not (self.ctx.analyzer and self.ctx.analyzer.ready) or normalize(obs.url) in self.reviewed_pages:
+             return
+         self.reviewed_pages.add(normalize(obs.url))
+diff --git a/ugentix-backend/ai_engine/cognitive_bridge.py b/ugentix-backend/ai_engine/cognitive_bridge.py
+new file mode 100644
+index 0000000..02fc86f
+--- /dev/null
++++ b/ugentix-backend/ai_engine/cognitive_bridge.py
+@@ -0,0 +1,208 @@
++"""The seam between a run and the cognitive package (``ai_engine.cognitive``).
++
++The package holds the arithmetic: persona weights, Bayesian beliefs, a weighted linear utility, a surrender rule
++and the universal / persona-specific comparison. This module only moves data across the seam:
++
++    Observation (browser)  ->  page dict        (``page_dict``)
++    model options          ->  scored options   (``CognitiveAgent.choose``)
++    chosen option          ->  the action taken (the Decision the agent executes)
++    the run's events       ->  the comparison   (``compare_runs``)
++
++Nothing here calls a model or a browser, and every call is failure-tolerant: if a persona cannot be loaded the
++engine keeps running with the model's own pick, exactly as it did before this layer existed.
++
++One model call per step. The model proposes a handful of candidate actions and rates each one; this layer keeps the
++options it rated as plausible (within ``RATING_BAND`` of its own best) and lets the persona's arithmetic choose among
++them. The model's rating narrows the field; it does not decide the winner, and the recorded scores show both.
++"""
++from __future__ import annotations
++
++import logging
++from dataclasses import replace
++
++from .cognitive import (FEATURES, AgentRun, BeliefState, Friction, Persona, PersonaError, PersonaMatrix,
++                        StepEvent, compare_runs, features, load_personas, scoring)
++from .models import Observation
++
++log = logging.getLogger("ugentix.cognitive")
++
++RATING_BAND = 0.15      # options within this of the model's own best rating stay in the running
++SURRENDER_MIN_STEPS = 3  # a persona has to have looked at something before it may give up
++DEFAULT_PERSONA = {      # agent type -> the persona that represents it when the frontend names none
++    "ExplorerAgent": "explorer",
++    "GoalOrientedAgent": "price_seeker",
++    "FrustratedAgent": "clutter_lost",
++    "AccessibilityAgent": "keyboard_user",
++}
++
++_matrix: PersonaMatrix | None = None
++_matrix_loaded = False
++
++
++def persona_matrix() -> PersonaMatrix | None:
++    """The personas shipped with the package, loaded once. None when they cannot be read (never fatal)."""
++    global _matrix, _matrix_loaded
++    if not _matrix_loaded:
++        _matrix_loaded = True
++        try:
++            _matrix = load_personas()
++        except (PersonaError, OSError) as exc:  # a broken install must not take a simulation down with it
++            log.warning("cognitive personas unavailable: %s", exc)
++            _matrix = None
++    return _matrix
++
++
++def persona_for_agent(agent_type: str, agent_settings: dict | None = None) -> Persona | None:
++    """The persona for one agent: an explicit ``persona_id`` wins, otherwise the agent type's default."""
++    matrix = persona_matrix()
++    if matrix is None:
++        return None
++    wanted = str((agent_settings or {}).get("persona_id") or "").strip()
++    if wanted:
++        try:
++            return matrix.get(wanted)
++        except KeyError:
++            log.warning("unknown persona_id %r; falling back to the default for %s", wanted, agent_type)
++    default = DEFAULT_PERSONA.get(agent_type)
++    if default and default in matrix.ids:
++        return matrix.get(default)
++    return next((p for p in matrix if p.agent_type == agent_type), None)
++
++
++def page_dict(obs: Observation, load_ms: float | None = None) -> dict:
++    """The page facts the feature extractor reads, taken from what the agent already observed."""
++    return {
++        "url": obs.url, "title": obs.title, "lang": obs.lang, "text": obs.text[:1600],
++        "headings": list(obs.headings or []), "links": list(obs.links or []), "buttons": list(obs.buttons or []),
++        "inputs": list(obs.inputs or []), "forms": list(obs.forms or []),
++        "unnamed_controls": list(obs.unnamed_controls or []), "unlabeled_inputs": list(obs.unlabeled_inputs or []),
++        "load_ms": load_ms,
++    }
++
++
++class CognitiveAgent:
++    """One agent's persona state for the length of one run."""
++
++    def __init__(self, agent_id: str, agent_type: str, agent_settings: dict | None = None):
++        self.agent_id = agent_id
++        self.persona: Persona | None = persona_for_agent(agent_type, agent_settings)
++        self.state: BeliefState | None = BeliefState.from_persona(self.persona) if self.persona else None
++        self.run: AgentRun | None = AgentRun(agent_id, self.persona.id) if self.persona else None
++
++    @property
++    def enabled(self) -> bool:
++        return self.persona is not None and self.state is not None and self.run is not None
++
++    @property
++    def persona_id(self) -> str:
++        return self.persona.id if self.persona else ""
++
++    # --- one step ---------------------------------------------------------------------------------------------
++    def choose(self, obs: Observation, options: list[dict], step: int,
++               load_ms: float | None = None) -> tuple[dict | None, StepEvent | None]:
++        """Score the model's options for this persona and pick one.
++
++        ``options`` is ``[{"id", "action", "label", "rating"}]`` where ``id`` is the caller's own handle for the
++        option. Returns ``(chosen option or None, the recorded StepEvent or None)``. ``None`` means this layer
++        abstains and the caller keeps the model's own pick.
++        """
++        if not self.enabled or not options:
++            return None, None
++        candidates = self._plausible(options)
++        page = page_dict(obs, load_ms)
++        event = self.record(obs, candidates, step, page)
++        if event is None:
++            return None, None
++        chosen = next((o for o in candidates if str(o["id"]) == event.chosen), None)
++        return chosen, event
++
++    def record(self, obs: Observation, options: list[dict], step: int, page: dict | None = None) -> StepEvent | None:
++        """Run one step of the package and append it to this agent's run."""
++        if not self.enabled:
++            return None
++        try:
++            event = self._record(obs, options, step, page or page_dict(obs))
++        except Exception as exc:  # arithmetic must never take a simulation down
++            log.warning("cognitive step failed for %s: %s", self.agent_id, exc)
++            return None
++        self.run.add(event)
++        return event
++
++    def _record(self, obs: Observation, options: list[dict], step: int, page: dict) -> StepEvent:
++        from .cognitive import record_step
++        scored = [{"id": str(o["id"]), "action": o.get("action") or "click",
++                   "label": o.get("label") or o.get("text") or "", "kind": o.get("kind") or "link",
++                   "type": o.get("type")} for o in options]
++        event = record_step(self.agent_id, self.persona, self.state, page, scored, step=step)
++        # A persona may not give up before it has seen anything: the bar applies from SURRENDER_MIN_STEPS on.
++        if event.surrendered and step < SURRENDER_MIN_STEPS:
++            event = replace(event, surrendered=False, surrender_reason="",
++                            frictions=tuple(f for f in event.frictions if f.kind != "surrender"))
++        return event
++
++    def _plausible(self, options: list[dict]) -> list[dict]:
++        """Keep the options the model itself rated as plausible; everything when it rated none of them."""
++        ratings = [o.get("rating") for o in options]
++        numeric = [float(r) for r in ratings if isinstance(r, (int, float)) and not isinstance(r, bool)]
++        if not numeric:
++            return list(options)
++        best = max(numeric)
++        kept = [o for o in options
++                if not isinstance(o.get("rating"), (int, float)) or isinstance(o.get("rating"), bool)
++                or float(o["rating"]) >= best - RATING_BAND]
++        return kept or list(options)
++
++    def note_result(self, ok: bool) -> None:
++        """The browser's verdict on the action that was just executed (a failed control is friction)."""
++        if not self.enabled or not self.run.events:
++            return
++        event = self.run.events[-1]
++        if ok or any(f.kind == "failed_action" for f in event.frictions):
++            return
++        friction = Friction("failed_action", event.page_url, "", severity=0.5,
++                            detail=f'The control "{event.chosen_label}" did not work.')
++        self.run.events[-1] = replace(event, frictions=event.frictions + (friction,))
++
++    # --- what the rest of the engine reads ----------------------------------------------------------------
++    def events(self) -> list[dict]:
++        return [e.to_dict() for e in (self.run.events if self.run else [])]
++
++    def summary(self) -> dict:
++        if not self.enabled:
++            return {"persona_id": "", "events": 0, "surrendered": False}
++        return {"persona_id": self.persona_id, "persona": self.persona.name,
++                "events": self.run.steps, "surrendered": self.run.surrendered,
++                "surrender_page": self.run.surrender_url, "surrender_step": self.run.surrender_step,
++                "beliefs": {name: round(b.probability, 4) for name, b in self.state.beliefs.items()},
++                "weights": {f: round(w, 4) for f, w in self.persona.weights.items()}}
++
++
++def compare(runs: list[AgentRun], persona_ids: list[str] | None = None) -> dict:
++    """The comparison section for the report: who hit what, and where each persona gave up."""
++    runs = [r for r in runs if r is not None and r.events]
++    if not runs:
++        return {}
++    ids = persona_ids or [r.persona_id for r in runs]
++    report = compare_runs(runs, ids)
++    out = report.to_dict()
++    out["headline_lines"] = report.headline_lines()
++    out["feature_counts"] = report.feature_counts()
++    out["by_persona"] = {pid: {"surrendered": pid in {p for p, v in out["surrender_map"].items() if v.get("page_url")},
++                               "affected_points": len(report.for_persona(pid))} for pid in ids}
++    return out
++
++
++def friction_points(comparison: dict) -> list[dict]:
++    """Flatten a comparison dict into (page, persona, kind) triples, for the behaviour graph's AFFECTS edges."""
++    return [{"page_url": p.get("page_url", ""), "kind": p.get("kind", ""), "persona_id": pid}
++            for p in comparison.get("points", []) for pid in p.get("personas_affected", [])]
++
++
++def score_preview(persona: Persona, page: dict, options: list[dict]) -> dict:
++    """Scores one page's options for one persona without recording anything (used by the tests and the demo)."""
++    state = BeliefState.from_persona(persona)
++    feats = features.page_features(page)
++    weights = scoring.effective_weights(persona.weights, state.probabilities(), persona.belief_shifts,
++                                        persona.belief_gain)
++    views = [{"id": str(o["id"]), "features": features.option_features(o, feats)} for o in options]
++    return scoring.score_options(weights, views)
+diff --git a/ugentix-backend/ai_engine/detector.py b/ugentix-backend/ai_engine/detector.py
+index c270bd0..dc37ca5 100644
+--- a/ugentix-backend/ai_engine/detector.py
++++ b/ugentix-backend/ai_engine/detector.py
+@@ -5,7 +5,7 @@ Issue types: broken_link, repeated_failure, incomplete_goal, missing_label, keyb
+ navigation, functional, usability, performance.
+ """
+ import re
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ 
+ from .models import PageCheck, Step
+ 
+@@ -31,8 +31,22 @@ class Finding:
+     severity: str
+     description: str
+     page_url: str
+-    agent_id: str
++    agent_id: str                       # the agent that reported it first
+     recommendation: str | None = None   # set when the LLM analysis layer rewrote this finding
++    # Every agent that hit the same defect. The issue is reported once, but who hit it is what the persona
++    # comparison needs: a defect four personas share and one only the price hunter hits are different findings.
++    agents: list = field(default_factory=list)
++
++    @property
++    def attributed_to(self) -> list:
++        return list(dict.fromkeys(self.agents or [self.agent_id]))
++
++
++def defect_key(f: "Finding") -> tuple:
++    """The identity of a defect: two agents hitting it must land on the same key (and so on the same issue)."""
++    if f.issue_type == "broken_link":
++        return (f.issue_type, f.page_url)
++    return (f.issue_type, f.page_url, f.description)
+ 
+ 
+ def _sev_rank(s: str) -> int:
+@@ -41,17 +55,40 @@ def _sev_rank(s: str) -> int:
+ 
+ class IssueDetector:
+     def __init__(self):
+-        self._seen: set[tuple] = set()
++        self._seen: dict[tuple, Finding] = {}      # defect key -> the finding that was reported for it
++        self._reported: set[tuple] = set()         # (agent, defect key) -> already reported for that agent
+ 
+     def analyze(self, agent_id: str, steps: list[Step], checks: list[PageCheck]) -> list[Finding]:
++        """The findings this agent is the first to report. Deduplicated across agents, never duplicated per agent."""
++        return self.analyze_all(agent_id, steps, checks)[0]
++
++    def analyze_all(self, agent_id: str, steps: list[Step],
++                    checks: list[PageCheck]) -> tuple[list[Finding], list[Finding]]:
++        """(new findings, every finding this agent touched).
++
++        A defect two agents hit is one issue, reported once: the second agent does not create a second row, it is
++        added to the finding's ``agents``. That list is what fixes the old de-duplication, which kept the first
++        agent's name and dropped everyone else's.
++        """
+         found = self._from_journey(agent_id, steps) + [f for c in checks for f in self._from_check(c)]
+-        out = []
++        new: list[Finding] = []
++        touched: list[Finding] = []
+         for f in found:
+-            key = (f.issue_type, f.page_url) if f.issue_type == "broken_link" else (f.issue_type, f.page_url, f.description)
+-            if key not in self._seen:
+-                self._seen.add(key)
+-                out.append(f)
+-        return sorted(out, key=lambda f: -_sev_rank(f.severity))
++            key = defect_key(f)
++            if (agent_id, key) in self._reported:
++                continue
++            self._reported.add((agent_id, key))
++            existing = self._seen.get(key)
++            if existing is not None:
++                if f.agent_id not in existing.agents:
++                    existing.agents.append(f.agent_id)
++                touched.append(existing)
++                continue
++            f.agents = [f.agent_id]
++            self._seen[key] = f
++            new.append(f)
++            touched.append(f)
++        return sorted(new, key=lambda f: -_sev_rank(f.severity)), touched
+ 
+     # --- journey analysis ---
+     @staticmethod
+diff --git a/ugentix-backend/ai_engine/engine.py b/ugentix-backend/ai_engine/engine.py
+index 78bac37..d4f78a4 100644
+--- a/ugentix-backend/ai_engine/engine.py
++++ b/ugentix-backend/ai_engine/engine.py
+@@ -3,6 +3,16 @@
+ When an LLM is configured (GEMINI_API_KEY in .env, Gemini 2.5 Flash by default) the four agents decide every step
+ from what they see, and the issue analysis, agent feedback and report narrative are written by the model. Without a
+ key the same engine runs its rule-based paths, so the package works out of the box and tests need no key.
++
++Around the run it builds three things the report needs and the previous version could not answer:
++
++    behaviour graph     every page, control, failure and goal the run touched, with its coverage
++    persona comparison  the same frictions grouped by page and classified universal / persona_specific /
++                        insufficient_evidence, plus where each persona gave up
++    improvement plan    which fixes to do first under an effort budget, and why
++
++All three are additive and failure-tolerant: if one of them raises, the simulation still completes and a note says
++what was skipped.
+ """
+ import logging
+ import os
+@@ -12,21 +22,29 @@ from typing import Callable
+ from .agents import AGENT_CLASSES
+ from .agents.base import AgentContext
+ from .browser import BrowserSession
+-from .detector import IssueDetector
++from .cognitive_bridge import compare as compare_personas
++from .cognitive_bridge import friction_points
++from .detector import IssueDetector, defect_key
+ from .feedback import agent_feedback
++from .graph import GraphBuilder, build_report as build_coverage
+ from .llm.analysis import LLMAnalyzer
+ from .llm.client import LLMClient, LLMConfig
+ from .llm.prompts import persona_for
++from .optimize import Improvement, Problem, report_block, solve
+ from .performance import PerformanceMonitor
+ from .report import build_report
+ from .security import UnsafeTarget, check_url
+ from .tracker import JourneyTracker
+ 
+ log = logging.getLogger("ugentix.engine")
+-DEFAULT_SETTINGS = {"max_steps": 300, "timeout_seconds": 300, "max_pages": 8, "step_delay_ms": 250, "submit_forms": False, "nav_timeout_ms": 15000, "max_tabs": 25}
++DEFAULT_SETTINGS = {"max_steps": 300, "timeout_seconds": 300, "max_pages": 8, "step_delay_ms": 250, "submit_forms": False, "nav_timeout_ms": 15000, "max_tabs": 25, "plan_budget_hours": 40}
+ 
+ 
+-LIMITS = {"max_steps": (10, 1000), "timeout_seconds": (30, 900), "max_pages": (1, 20), "step_delay_ms": (0, 3000), "nav_timeout_ms": (2000, 60000), "max_tabs": (5, 60), "max_retries": (1, 5), "max_targets": (1, 6)}
++LIMITS = {"max_steps": (10, 1000), "timeout_seconds": (30, 900), "max_pages": (1, 20), "step_delay_ms": (0, 3000), "nav_timeout_ms": (2000, 60000), "max_tabs": (5, 60), "max_retries": (1, 5), "max_targets": (1, 6), "plan_budget_hours": (4, 400)}
++
++#: Effort estimate per issue type, in engineering hours: the optimizer needs a number, so it gets a stated one.
++EFFORT_HOURS = {"broken_link": 3, "repeated_failure": 6, "incomplete_goal": 16, "missing_label": 6, "keyboard_trap": 12,
++                "accessibility": 8, "navigation": 5, "functional": 10, "usability": 6, "performance": 20}
+ 
+ 
+ def sanitize_settings(raw: dict) -> dict:
+@@ -40,6 +58,45 @@ def sanitize_settings(raw: dict) -> dict:
+     return out
+ 
+ 
++def coverage_section(builder: GraphBuilder) -> dict:
++    """A compact coverage view: the ratios, the gaps worth naming, and the loops - not every node id."""
++    report = build_coverage(builder.graph, builder.tracker)
++    data = report.to_dict()
++    return {
++        "summary": report.summary(),
++        "node_ratio": data["node_ratio"], "edge_ratio": data["edge_ratio"],
++        "by_node_type": data["by_node_type"], "by_edge_type": data["by_edge_type"],
++        "unvisited_reachable": data["unvisited_reachable"][:10],
++        "untested_paths": data["untested_paths"][:10],
++        "loops": [loop for loop in data["loops"] if loop["kind"] == "observed"][:10],
++        "structural_loops": [loop for loop in data["loops"] if loop["kind"] == "structural"][:5],
++        "failures": data["failures"],
++    }
++
++
++def improvement_plan(issues: list[dict], comparison: dict | None, budget_hours: float) -> dict:
++    """Turn the run's issues into a selection problem and solve it: what to fix first, under an effort budget."""
++    if not issues:
++        return {}
++    groups: dict[str, list[dict]] = {}
++    for issue in issues:
++        groups.setdefault(issue["issue_type"], []).append(issue)
++    improvements = []
++    for issue_type, items in sorted(groups.items()):
++        high = any(i["severity"] == "high" for i in items)
++        segments = {a: 1.0 for a in sorted({a for i in items for a in (i.get("related_agents") or [])})}
++        improvements.append(Improvement(
++            id=f"fix-{issue_type}", title=f"Fix the {issue_type.replace('_', ' ')} problems ({len(items)})",
++            effort_hours=float(EFFORT_HOURS.get(issue_type, 8)), impact=min(1.0, 0.2 + 0.15 * len(items) + (0.2 if high else 0.0)),
++            defects=tuple(i["issue_id"] for i in items), segment_impact=segments, risk=0.1, category=issue_type))
++    problem = Problem(improvements=improvements, budget_hours=float(budget_hours), name="what to fix first")
++    solution = solve(problem, time_limit_seconds=2.0)
++    block = report_block(problem, solution)
++    block["personas_affected"] = sorted({p for point in (comparison or {}).get("points", [])
++                                         for p in point.get("personas_affected", [])})
++    return block
++
++
+ class RealEngine:
+     name = "real"
+ 
+@@ -62,6 +119,7 @@ class RealEngine:
+         goals = config.get("testing_goals") or []
+         goal_plan = analyzer.plan_goals(goals) if llm.ready else {}
+         tracker, perf, detector = JourneyTracker(sink), PerformanceMonitor(), IssueDetector()
++        builder = GraphBuilder(name=target, meta={"test_id": config.get("test_id", "")})
+         started, user_stop = time.monotonic(), should_stop
+         limits = {"hit": None}
+ 
+@@ -84,7 +142,12 @@ class RealEngine:
+         notes.append("Results show what automated virtual users could detect; they do not replace manual testing.")
+ 
+         all_issues: list[dict] = []
++        all_findings: list = []
+         all_feedback: list[dict] = []
++        issue_by_defect: dict[tuple, dict] = {}
++        cog_runs: list = []
++        agent_events: list[dict] = []
++        persona_summary: dict[str, dict] = {}
+         with BrowserSession(self.allow_private, int(settings["nav_timeout_ms"]), self.headless) as browser:
+             for idx, a in enumerate(agents_cfg):
+                 agent_id, agent_type = a["agent_id"], a["agent_type"]
+@@ -105,21 +168,45 @@ class RealEngine:
+                     tracker.record(agent_id, "agent_error", f"{agent_type} stopped unexpectedly", target, False, "AGENT_CRASHED", str(e)[:200])
+                     notes.append(f"{agent_type} stopped early because of an internal error: {str(e)[:120]}")
+                 steps = tracker.for_agent(agent_id)
+-                findings = detector.analyze(agent_id, steps, ctx.checks)
+-                if findings and analyzer.ready:
+-                    enriched = analyzer.enrich_findings(findings, target)
++                new_findings, touched = detector.analyze_all(agent_id, steps, ctx.checks)
++                # the defect key is taken before the LLM rewrites a description, or two agents' reports of the
++                # same defect would stop matching each other
++                keys = [defect_key(f) for f in new_findings]
++                if new_findings and analyzer.ready:
++                    enriched = analyzer.enrich_findings(new_findings, target)
+                     if enriched:
+-                        findings = enriched
++                        new_findings = enriched
+                 pairs = []
+-                for f in findings:
++                for f, key in zip(new_findings, keys):
+                     iid = sink.issue(f.issue_type, f.description, f.severity, f.page_url, f.agent_id)
++                    row = {"issue_id": iid, "issue_type": f.issue_type, "description": f.description, "severity": f.severity,
++                           "page_url": f.page_url, "related_agent": f.agent_id, "related_agents": list(f.agents)}
++                    issue_by_defect[key] = row
++                    all_issues.append(row)
++                    all_findings.append(f)
+                     pairs.append((iid, f))
+-                    all_issues.append({"issue_id": iid, "issue_type": f.issue_type, "description": f.description, "severity": f.severity,
+-                                       "page_url": f.page_url, "related_agent": f.agent_id})
++                # a defect this agent hit that another agent reported first: one issue, more than one name on it
++                for f in touched:
++                    row = issue_by_defect.get(defect_key(f))
++                    if row is None or row["related_agents"] == list(f.agents):
++                        continue
++                    row["related_agents"] = list(f.agents)
++                    attribute = getattr(sink, "issue_attribution", None)
++                    if callable(attribute):
++                        attribute(row["issue_id"], list(f.agents))
++                for step in steps:
++                    builder.step(step)
++                for f in new_findings:
++                    builder.finding(f)
++                if getattr(agent, "cog", None) is not None:
++                    persona_summary[agent_id] = agent.cog.summary()
++                    if agent.cog.run is not None:
++                        cog_runs.append(agent.cog.run)
++                        agent_events.extend(agent.cog.events())
+                 feedback_items = agent_feedback(agent_type, steps, pairs, len(ctx.visited_pages))
+                 if feedback_items and analyzer.ready:
+                     stats = {"steps": len(steps), "ok": sum(1 for s in steps if s.ok), "pages": len(ctx.visited_pages),
+-                             "issues": len(findings)}
++                             "issues": len(new_findings)}
+                     findings_payload = [{"issue_type": f.issue_type, "severity": f.severity, "description": f.description}
+                                         for _, f in pairs]
+                     rewritten = analyzer.rewrite_feedback(agent_type, persona, stats, findings_payload, feedback_items)
+@@ -141,11 +228,32 @@ class RealEngine:
+                          f"rule-based path. {llm.describe()['reason']}")
+         if llm.budget_exhausted:
+             notes.append(f"The LLM call budget ({llm.cfg.max_calls} calls) ran out, so the rest of the run used rule-based decisions. Raise LLM_MAX_CALLS to allow more.")
++
++        # --- what the run covered, and for whom (never fatal: a broken analysis must not fail a simulation) ---
++        comparison: dict = {}
++        coverage: dict = {}
++        plan: dict = {}
++        try:
++            builder.build(goals=goals)
++            comparison = compare_personas(cog_runs)
++            for point in friction_points(comparison):
++                builder.friction(point["page_url"], point["persona_id"], point["kind"])
++            coverage = coverage_section(builder)
++        except Exception as exc:
++            log.exception("graph/comparison failed")
++            notes.append(f"The behaviour graph and persona comparison could not be built for this run: {str(exc)[:120]}")
++        try:
++            plan = improvement_plan(all_issues, comparison, settings["plan_budget_hours"])
++        except Exception as exc:
++            log.exception("improvement plan failed")
++            notes.append(f"The improvement plan could not be built for this run: {str(exc)[:120]}")
++
+         metrics = perf.metrics(tracker.steps)
+         for name, value, unit in metrics:
+             sink.metric(name, value, unit)
+         pages = sorted({p["url"] for p in perf.pages})
+-        ai: dict = {"llm": llm.describe()}
++        ai: dict = {"llm": llm.describe(), "personas": persona_summary, "behaviour_graph": coverage,
++                    "improvement_plan": plan, "agent_events": agent_events}
+         if analyzer.ready and all_issues:
+             written = analyzer.write_report({
+                 "site": target,
+@@ -163,6 +271,7 @@ class RealEngine:
+                 notes = notes + [n for n in written_notes if n not in notes]
+         report = build_report(config["test_id"], "failed" if user_stop() else "completed", all_issues,
+                               [{"metric_name": n, "metric_value": v, "unit": u} for n, v, u in metrics], all_feedback,
+-                              {a["agent_id"]: tracker.for_agent(a["agent_id"]) for a in agents_cfg}, pages, notes, ai=ai)
++                              {a["agent_id"]: tracker.for_agent(a["agent_id"]) for a in agents_cfg}, pages, notes, ai=ai,
++                              comparison=comparison)
+         if hasattr(sink, "report"):
+             sink.report(report["summary"])
+diff --git a/ugentix-backend/ai_engine/llm/analysis.py b/ugentix-backend/ai_engine/llm/analysis.py
+index 29f9945..ee88e9a 100644
+--- a/ugentix-backend/ai_engine/llm/analysis.py
++++ b/ugentix-backend/ai_engine/llm/analysis.py
+@@ -85,7 +85,8 @@ class LLMAnalyzer:
+             desc = str(a.get("description") or "").strip()
+             out.append(Finding(f.issue_type, _sev(a.get("severity"), f.severity), (desc or f.description)[:600],
+                                f.page_url, f.agent_id,
+-                               recommendation=str(a.get("recommendation") or "").strip()[:300] or f.recommendation))
++                               recommendation=str(a.get("recommendation") or "").strip()[:300] or f.recommendation,
++                               agents=list(f.agents)))
+         return out
+ 
+     # --- agent feedback ---
+diff --git a/ugentix-backend/ai_engine/llm/client.py b/ugentix-backend/ai_engine/llm/client.py
+index 3318548..fa7bfab 100644
+--- a/ugentix-backend/ai_engine/llm/client.py
++++ b/ugentix-backend/ai_engine/llm/client.py
+@@ -172,7 +172,8 @@ class LLMClient:
+ 
+     def __init__(self, config: LLMConfig | None = None):
+         self.cfg = config or LLMConfig.from_env()
+-        self.calls = 0
++        self.calls = 0          # calls the model answered
++        self.attempts = 0       # every call tried, including the ones that failed: this is what the budget counts
+         self.failures = 0
+         self.fallback_steps = 0
+         self.prompt_tokens = 0
+@@ -193,6 +194,7 @@ class LLMClient:
+             "analysis_model": self.cfg.analysis_model or self.cfg.model,
+             "reason": self.cfg.reason(),
+             "calls": self.calls,
++            "attempts": self.attempts,
+             "failures": self.failures,
+             "fallback_steps": self.fallback_steps,
+             "prompt_tokens": self.prompt_tokens,
+@@ -206,12 +208,15 @@ class LLMClient:
+                  temperature: float | None = None) -> LLMResult:
+         if not self.cfg.ready:
+             raise LLMError(self.cfg.reason())
+-        if self.calls >= self.cfg.max_calls:
++        if self.attempts >= self.cfg.max_calls:
++            # Attempts, not answers: a provider that never answers must not keep the run waiting on retries for
++            # every single step - the budget runs out and the engine falls back to its rule-based path.
+             self.budget_exhausted = True
+             raise LLMError(f"The LLM call budget for this simulation ({self.cfg.max_calls} calls) is used up.")
+         model = model or self.cfg.model
+         last: Exception | None = None
+         for attempt in range(self.cfg.max_retries + 1):
++            self.attempts += 1
+             self._pace()
+             t0 = time.perf_counter()
+             try:
+@@ -323,6 +328,9 @@ class LLMClient:
+ 
+ def _retryable(message: str) -> bool:
+     m = message.lower()
++    if any(x in m for x in ("connection refused", "name or service not known", "nodename nor servname",
++                            "no route to host", "getaddrinfo failed", "unknown url type")):
++        return False  # a wrong address or a dead port does not fix itself: retrying only costs the user minutes
+     return any(x in m for x in ("429", "500", "502", "503", "504", "network error", "timed out", "timeout"))
+ 
+ 
+diff --git a/ugentix-backend/ai_engine/llm/decider.py b/ugentix-backend/ai_engine/llm/decider.py
+index 2863a5e..3b2c30b 100644
+--- a/ugentix-backend/ai_engine/llm/decider.py
++++ b/ugentix-backend/ai_engine/llm/decider.py
+@@ -1,17 +1,22 @@
+-"""LLM step decider: turns one model reply into a validated, safety-checked next action.
++"""LLM step decider: turns one model reply into validated, safety-checked candidate actions.
+ 
+ The model proposes; this layer disposes. Everything the model returns is untrusted input: the action name must be
+-known, the element id must exist on the page the model was shown, risky controls and credential/payment fields are
++known, the element id must exist on the page the model was shown, risky controls and credential/password fields are
+ refused, and navigation must stay on the target site.
++
++One reply now carries several candidate actions (each rated by the model) and the page review. ``propose`` returns all
++of it as a ``StepReply``; the caller hands the candidates to the cognitive layer, which chooses among them with the
++persona's arithmetic. ``decide`` is kept for callers that want the old single-action behaviour.
+ """
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ 
+ from ..browser import same_origin
+ from .client import LLMClient, LLMError
+-from .prompts import decide_messages
++from .prompts import ISSUE_TYPES, decide_messages
+ 
+ ACTIONS = {"click", "fill", "scroll", "back", "goto", "tab", "finish"}
+ FILLABLE = {"text", "email", "tel", "url", "number", "search", "textarea", "select", "date", "checkbox", "radio"}
++MAX_OPTIONS = 4
+ 
+ 
+ @dataclass
+@@ -24,6 +29,30 @@ class Decision:
+     reason: str = ""
+     thought: str = ""
+     blocked: str | None = None      # why the safety layer refused the proposal (the action is not executed)
++    label: str = ""                 # what the control is called, for the log and the step event
++    rating: float | None = None     # the model's own 0..1 rating of this option, when it gave one
++    persona_id: str = ""            # set when the cognitive layer chose this option
++    utility: float | None = None    # the persona's weighted utility for the chosen option
++
++
++@dataclass
++class StepReply:
++    """One model reply: the candidate actions it proposed, the page review it folded in, and its own pick."""
++    decisions: list[Decision] = field(default_factory=list)
++    findings: list[dict] = field(default_factory=list)
++    blocked: list[Decision] = field(default_factory=list)   # proposals the safety layer refused
++    thought: str = ""
++
++    @property
++    def chosen(self) -> Decision:
++        """The model's own pick: the highest-rated option, first one on a tie."""
++        if not self.decisions:
++            return Decision("finish", success=False, thought=self.thought,
++                            reason="The model proposed no action this layer could run.")
++        rated = [d for d in self.decisions if d.rating is not None]
++        if not rated:
++            return self.decisions[0]
++        return max(rated, key=lambda d: (d.rating or 0.0, -self.decisions.index(d)))
+ 
+ 
+ class LLMDecider:
+@@ -32,19 +61,83 @@ class LLMDecider:
+         self.client, self.agent_type, self.persona, self.base_url = client, agent_type, persona, base_url
+         self.allow_risky, self.allow_form_submit = allow_risky, allow_form_submit
+ 
+-    def decide(self, objective: str, state: dict) -> Decision | None:
+-        """None means "no LLM answer" (not configured, failed, or budget spent): the caller falls back to rules."""
++    def _payload(self, objective: str, state: dict) -> dict:
++        return {**state, "objective": objective,
++                "safety": {"risky_actions_allowed": self.allow_risky, "form_submit_allowed": self.allow_form_submit,
++                           "credentials_allowed": False}}
++
++    def propose(self, objective: str, state: dict) -> StepReply | None:
++        """One model call: every usable candidate action plus the page review. None means "no LLM answer"."""
+         if not self.client.ready:
+             return None
+-        payload = {**state, "objective": objective,
+-                   "safety": {"risky_actions_allowed": self.allow_risky, "form_submit_allowed": self.allow_form_submit,
+-                              "credentials_allowed": False}}
+         try:
+-            data = self.client.complete_json(*decide_messages(self.agent_type, self.persona, payload))
++            data = self.client.complete_json(*decide_messages(self.agent_type, self.persona,
++                                                              self._payload(objective, state)))
+         except LLMError:
+             return None
+-        return self.validate(data, state.get("elements") or [])
++        return self.build_reply(data, state.get("elements") or [])
+ 
++    def decide(self, objective: str, state: dict) -> Decision | None:
++        """None means "no LLM answer" (not configured, failed, or budget spent): the caller falls back to rules."""
++        reply = self.propose(objective, state)
++        return reply.chosen if reply is not None else None
++
++    # --- reply -> decisions ---------------------------------------------------------------------------------
++    def build_reply(self, data: dict, elements: list[dict]) -> StepReply:
++        thought = str(data.get("thought") or "")[:200].replace("\n", " ")
++        findings = self._findings(data.get("findings"))
++        if data.get("action") == "finish" or (data.get("finish") and not data.get("options")):
++            finish = data.get("finish") if isinstance(data.get("finish"), dict) else data
++            return StepReply([Decision("finish", success=bool(finish.get("success", True)), thought=thought,
++                                       reason=str(finish.get("reason") or "")[:200])], findings, [], thought)
++        raw = data.get("options")
++        if not isinstance(raw, list) or not raw:
++            raw = [data]                      # a reply in the old single-action shape is still one valid option
++        decisions, blocked = [], []
++        for item in raw[:MAX_OPTIONS]:
++            if not isinstance(item, dict):
++                continue
++            d = self.validate(item, elements)
++            d.thought = d.thought or thought
++            d.rating = self._rating(item.get("rating"))
++            d.label = d.label or self._label(d.target, elements)
++            if d.action == "finish":
++                decisions = [d]               # a finish ends the turn: nothing else can be chosen with it
++                blocked = []
++                break
++            (blocked if d.blocked else decisions).append(d)
++        return StepReply(decisions, findings, blocked, thought)
++
++    @staticmethod
++    def _rating(value) -> float | None:
++        try:
++            r = float(value)
++        except (TypeError, ValueError):
++            return None
++        if r != r:                            # NaN
++            return None
++        return max(0.0, min(1.0, r))
++
++    @staticmethod
++    def _label(target, elements: list[dict]) -> str:
++        el = next((e for e in elements if e.get("id") == target), None)
++        return str((el or {}).get("text") or "")[:70]
++
++    @staticmethod
++    def _findings(raw) -> list[dict]:
++        out = []
++        for f in raw if isinstance(raw, list) else []:
++            if not isinstance(f, dict):
++                continue
++            t = str(f.get("issue_type") or "").strip().lower()
++            text = str(f.get("text") or "").strip()
++            sev = str(f.get("severity") or "").strip().lower()
++            if t in ISSUE_TYPES and text:
++                out.append({"issue_type": t, "severity": sev if sev in ("low", "medium", "high") else "medium",
++                            "text": text[:300]})
++        return out[:4]
++
++    # --- validation -----------------------------------------------------------------------------------------
+     def validate(self, data: dict, elements: list[dict]) -> Decision:
+         action = str(data.get("action") or "").strip().lower()
+         thought = str(data.get("thought") or "")[:200].replace("\n", " ")
+@@ -69,19 +162,21 @@ class LLMDecider:
+             if el is None:
+                 return Decision(action, target=tid, thought=thought,
+                                 blocked="the model named an element that is not on the page")
++            label = str(el.get("text") or el.get("name") or "")[:70]
+             if action == "click" and el.get("risky") and not self.allow_risky:
+-                return Decision(action, target=tid, thought=thought,
++                return Decision(action, target=tid, thought=thought, label=label,
+                                 blocked="risky controls (buy, pay, delete, log out...) are not clicked by default")
+             if action == "fill":
+                 if el.get("sensitive"):
+-                    return Decision(action, target=tid, thought=thought,
++                    return Decision(action, target=tid, thought=thought, label=label,
+                                     blocked="password, card and OTP fields are never filled")
+                 if el.get("kind") != "input" or (el.get("type") or "") not in FILLABLE:
+-                    return Decision(action, target=tid, thought=thought,
++                    return Decision(action, target=tid, thought=thought, label=label,
+                                     blocked="that element is not a fillable field")
+                 value = str(data.get("value") or "")[:120].replace("\n", " ").strip()
+                 if not value:
+-                    return Decision(action, target=tid, thought=thought, blocked="the model gave no value to type")
+-                return Decision(action, target=tid, value=value, thought=thought)
+-            return Decision("click", target=tid, thought=thought)
++                    return Decision(action, target=tid, thought=thought, label=label,
++                                    blocked="the model gave no value to type")
++                return Decision(action, target=tid, value=value, thought=thought, label=label)
++            return Decision("click", target=tid, thought=thought, label=label)
+         return Decision(action, thought=thought)
+diff --git a/ugentix-backend/ai_engine/llm/mock.py b/ugentix-backend/ai_engine/llm/mock.py
+index ce1acea..9a97f6c 100644
+--- a/ugentix-backend/ai_engine/llm/mock.py
++++ b/ugentix-backend/ai_engine/llm/mock.py
+@@ -10,6 +10,31 @@ STOPWORDS = {"the", "a", "an", "to", "of", "for", "on", "and", "my", "me", "find
+ 
+ 
+ def _decide(req: dict) -> dict:
++    """The decision reply, in the shape the decider expects: options (each rated) plus the page review.
++
++    The rules below pick one action; it is returned as the single option, rated against the goal keywords. The
++    persona layer still scores it and may refuse it, which is the point of the test: the mock proves the wiring,
++    not the model's judgement.
++    """
++    action = _pick(req)
++    findings = _page_review({"page": req.get("page") or {}}).get("findings", [])
++    thought = str(action.get("thought") or "")
++    if action.get("action") == "finish":
++        return {"finish": {"success": bool(action.get("success", True)), "reason": action.get("reason", "")},
++                "thought": thought, "findings": findings}
++    return {"options": [{**action, "rating": _rating(req, action)}], "findings": findings, "thought": thought}
++
++
++def _rating(req: dict, action: dict) -> float:
++    """A deterministic stand-in for a model's confidence: higher when the control matches the goal's words."""
++    goal = str(req.get("goal") or "").lower()
++    kws = [k.lower() for k in (req.get("goal_keywords") or [])] or [w for w in goal.split() if w not in STOPWORDS]
++    element = next((e for e in (req.get("elements") or []) if e.get("id") == action.get("target")), {})
++    hay = f"{element.get('text', '')} {element.get('href', '')}".lower()
++    return 0.85 if kws and any(k in hay for k in kws) else 0.6
++
++
++def _pick(req: dict) -> dict:
+     agent = req.get("agent", "")
+     elements = req.get("elements") or []
+     step = int(req.get("step") or 0)
+diff --git a/ugentix-backend/ai_engine/llm/prompts.py b/ugentix-backend/ai_engine/llm/prompts.py
+index 5f3b59d..4e1efa6 100644
+--- a/ugentix-backend/ai_engine/llm/prompts.py
++++ b/ugentix-backend/ai_engine/llm/prompts.py
+@@ -11,22 +11,11 @@ ISSUE_TYPES = ("broken_link", "repeated_failure", "incomplete_goal", "missing_la
+ SEVERITIES = ("low", "medium", "high")
+ 
+ BASE_RULES = """You are one of four virtual users ("AI agents") inside UGENTIX, a tool that tests websites before launch.
+-You act like a real visitor of the site under test: you look at what is on the page and choose ONE next action.
+-
+-How you answer:
+-- Reply with ONE JSON object and nothing else. No markdown, no code fences, no explanation outside the JSON.
+-- Use only element ids that appear in "elements". Never invent an id, a URL path or a form field.
+-- "thought" is one short sentence (max 20 words) explaining your choice, written in the first person.
+-- If the page has nothing useful left to do, answer {"action": "finish", "success": true|false, "reason": "..."}.
+-
+-Actions you may return:
+-- {"action": "click", "target": <element id>, "thought": "..."}
+-- {"action": "fill", "target": <element id>, "value": "<short sample text>", "thought": "..."}
+-- {"action": "scroll", "thought": "..."}
+-- {"action": "back", "thought": "..."}
+-- {"action": "goto", "url": "<absolute http(s) URL on the same site>", "thought": "..."}
+-- {"action": "tab", "thought": "..."}          press Tab to check keyboard focus
+-- {"action": "finish", "success": true|false, "reason": "...", "thought": "..."}
++You act like a real visitor of the site under test: you look at what is on the page, propose the next actions open to
++you, and rate them. A separate scoring step picks one; you never see it, so propose honestly.
++
++Use only element ids that appear in "elements". Never invent an id, a URL path or a form field.
++The actions you may propose: click, fill, scroll, back, goto, tab (press Tab to check keyboard focus), finish.
+ 
+ Hard limits (the engine enforces them, so a proposal that breaks them is discarded):
+ - Never buy, pay, order, check out, donate, transfer, delete, cancel, unsubscribe, log out, or confirm anything.
+@@ -88,8 +77,32 @@ def _system(agent_type: str, persona: dict) -> str:
+             "Write in the voice of this persona.")
+ 
+ 
++DECIDE_RULES = """How you answer:
++- Reply with ONE JSON object and nothing else.
++- Propose between two and four candidate actions ({"options": [...]}) that a real visitor in your situation could
++  sensibly take next, best first, and rate each one from 0 to 1 with "rating": how well that action serves what your
++  persona cares about on this page. One option is acceptable when the page really offers only one thing to do.
++- Every option is checked by the engine before it runs: an id that is not in "elements", a risky control or a
++  credential field is dropped, so a bad option costs you the turn.
++- Also report what you notice about the page itself in "findings": real problems a user would hit here, each with an
++  issue_type from the list below, a severity and one or two concrete sentences. An empty list is a valid answer.
++- "thought" is one short sentence (max 20 words) explaining your pick, in the first person.
++
++Reply shape:
++{"options": [{"action": "click", "target": <element id>, "rating": 0.0-1.0, "thought": "..."},
++             {"action": "fill", "target": <element id>, "value": "<short sample text>", "rating": 0.0-1.0, "thought": "..."},
++             {"action": "scroll"|"back"|"tab", "rating": 0.0-1.0, "thought": "..."},
++             {"action": "goto", "url": "<absolute http(s) URL on the same site>", "rating": 0.0-1.0, "thought": "..."}],
++ "findings": [{"issue_type": "...", "severity": "low|medium|high", "text": "..."}],
++ "finish": {"success": true|false, "reason": "..."}}
++Use "finish" only when the page has nothing useful left to do, and then send no options.
++"""
++
++
+ def decide_messages(agent_type: str, persona: dict, payload: dict) -> tuple[str, str]:
+-    return _system(agent_type, persona), json.dumps({"task": "decide", "agent": agent_type, **payload}, ensure_ascii=False)
++    system = _system(agent_type, persona) + "\n" + DECIDE_RULES + (
++        f"Issue types: {', '.join(ISSUE_TYPES)}. Maximum 4 findings.")
++    return system, json.dumps({"task": "decide", "agent": agent_type, **payload}, ensure_ascii=False)
+ 
+ 
+ def page_review_messages(agent_type: str, persona: dict, payload: dict) -> tuple[str, str]:
+diff --git a/ugentix-backend/ai_engine/report.py b/ugentix-backend/ai_engine/report.py
+index 3153b14..a2abaa7 100644
+--- a/ugentix-backend/ai_engine/report.py
++++ b/ugentix-backend/ai_engine/report.py
+@@ -1,22 +1,70 @@
+-"""Report Generator (INTERFACES.md 1.3-G): combines results, issues, metrics and feedback into a Testing Report (2.8)."""
++"""Report Generator (INTERFACES.md 1.3-G): combines results, issues, metrics and feedback into a Testing Report (2.8).
++
++Two sections exist for the persona comparison (ai_engine/cognitive):
++
++    issues_by_agent    which agents reported each issue, so a defect nobody but the price hunter hit is not
++                       presented as a defect for everyone
++    persona_comparison the same frictions grouped by page and classified universal / persona_specific /
++                       insufficient_evidence, plus where each persona gave up
++"""
+ from datetime import datetime, timezone
+ 
+ from .detector import RECOMMENDATIONS
+ 
+ WEIGHT = {"high": 8, "medium": 4, "low": 1}
++CLASSIFICATIONS = ("universal", "persona_specific", "insufficient_evidence")
+ 
+ 
+ def health_score(issues: list[dict]) -> int:
+     return max(0, 100 - sum(WEIGHT[i["severity"]] for i in issues))
+ 
+ 
++def attributed(issues: list[dict]) -> list[dict]:
++    """Every issue with the list of agents that hit it (``related_agents``), keeping the row's other fields."""
++    out = []
++    for i in issues:
++        agents = list(i.get("related_agents") or [])
++        if not agents and i.get("related_agent"):
++            agents = [i["related_agent"]]
++        out.append({**i, "related_agents": agents})
++    return out
++
++
++def persona_section(comparison: dict | None) -> dict:
++    """The 'for whom' section. Empty when the run had no persona layer or no persona reached a page twice."""
++    if not comparison:
++        return {}
++    points = list(comparison.get("points") or [])
++    counts = comparison.get("counts") or {c: sum(1 for p in points if p.get("classification") == c)
++                                          for c in CLASSIFICATIONS}
++    return {
++        "counts": counts,
++        "total_points": len(points),
++        "persona_ids": list(comparison.get("persona_ids") or []),
++        "headline_lines": list(comparison.get("headline_lines") or []),
++        "points": points,
++        "surrender_map": dict(comparison.get("surrender_map") or {}),
++        "by_persona": dict(comparison.get("by_persona") or {}),
++        "feature_counts": dict(comparison.get("feature_counts") or {}),
++        "universal": [p for p in points if p.get("classification") == "universal"],
++        "persona_specific": [p for p in points if p.get("classification") == "persona_specific"],
++        "insufficient_evidence": [p for p in points if p.get("classification") == "insufficient_evidence"],
++    }
++
++
+ def build_report(test_id: str, status: str, issues: list[dict], metrics: list[dict], feedback: list[dict],
+-                 steps_by_agent: dict[str, list], pages: list[str], notes: list[str], ai: dict | None = None) -> dict:
++                 steps_by_agent: dict[str, list], pages: list[str], notes: list[str], ai: dict | None = None,
++                 comparison: dict | None = None) -> dict:
++    issues = attributed(issues)
+     by_sev = {s: sum(1 for i in issues if i["severity"] == s) for s in ("high", "medium", "low")}
+     by_type: dict[str, int] = {}
+     for i in issues:
+         by_type[i["issue_type"]] = by_type.get(i["issue_type"], 0) + 1
+     recs = [{"issue_type": t, "text": RECOMMENDATIONS[t], "issue_count": n} for t, n in sorted(by_type.items(), key=lambda x: -x[1]) if t in RECOMMENDATIONS]
++    issues_by_agent: dict[str, list] = {}
++    for i in issues:
++        for agent in i["related_agents"]:
++            issues_by_agent.setdefault(agent, []).append(i["issue_id"])
+     return {
+         "report_id": f"report_{test_id}", "test_id": test_id, "simulation_status": status,
+         "detected_issues": issues, "performance_metrics": metrics, "agent_feedback": feedback,
+@@ -25,6 +73,8 @@ def build_report(test_id: str, status: str, issues: list[dict], metrics: list[di
+             "health_score": health_score(issues), "issues_by_severity": by_sev, "issues_by_type": by_type,
+             "pages_visited": len(pages), "pages": pages,
+             "actions_by_agent": {a: {"total": len(s), "failed": sum(1 for x in s if not x.ok)} for a, s in steps_by_agent.items()},
++            "issues_by_agent": issues_by_agent,
++            "persona_comparison": persona_section(comparison),
+             "recommendations": recs, "notes": notes,
+             # Written by the LLM layer when a model is configured: mode/model, executive summary, priorities.
+             **(ai or {}),
+diff --git a/ugentix-backend/app/database.py b/ugentix-backend/app/database.py
+index bad5feb..173d3cb 100644
+--- a/ugentix-backend/app/database.py
++++ b/ugentix-backend/app/database.py
+@@ -30,10 +30,22 @@ def init_db() -> None:
+     _add_missing_columns()
+ 
+ 
++#: Columns added after a table first shipped. create_all() never alters an existing table, so each new column is
++#: added here once, by name. Keep the list append-only: it is the whole migration story of this project.
++ADDED_COLUMNS = (
++    ("simulations", "report_summary", "JSON"),
++    ("simulations", "agent_events", "JSON"),
++    ("simulations", "persona_comparison", "JSON"),
++    ("issues", "related_agents", "JSON"),
++)
++
++
+ def _add_missing_columns() -> None:
+-    """Tiny migration: databases created before the AI Engine existed lack simulations.report_summary."""
++    """Tiny migration: adds the columns a database created by an older version does not have yet."""
+     from sqlalchemy import inspect, text
+-    cols = {c["name"] for c in inspect(engine).get_columns("simulations")}
+-    if "report_summary" not in cols:
+-        with engine.begin() as conn:
+-            conn.execute(text("ALTER TABLE simulations ADD COLUMN report_summary JSON"))
++    inspector = inspect(engine)
++    existing = {table: {c["name"] for c in inspector.get_columns(table)} for table in ("simulations", "issues")}
++    with engine.begin() as conn:
++        for table, column, ddl in ADDED_COLUMNS:
++            if column not in existing.get(table, set()):
++                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+diff --git a/ugentix-backend/app/engine/base.py b/ugentix-backend/app/engine/base.py
+index 28234f8..3746e2b 100644
+--- a/ugentix-backend/app/engine/base.py
++++ b/ugentix-backend/app/engine/base.py
+@@ -31,6 +31,9 @@ class EventSink(Protocol):
+     def report(self, summary: dict) -> None:
+         """Optional: the Report Generator's summary (health score, issues by severity, recommendations, notes)."""
+ 
++    def issue_attribution(self, issue_id: str, agents: list[str]) -> None:
++        """Optional: another agent hit an issue that is already recorded. Engines call it only when it exists."""
++
+ 
+ class SimulationEngine(Protocol):
+     name: str
+diff --git a/ugentix-backend/app/models.py b/ugentix-backend/app/models.py
+index 0c48b25..2420746 100644
+--- a/ugentix-backend/app/models.py
++++ b/ugentix-backend/app/models.py
+@@ -72,6 +72,11 @@ class Simulation(Base):
+     report_summary: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+     issue_count: Mapped[int] = mapped_column(Integer, default=0)
+     report_generated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
++    # One row per cognitive step: the options the agent could see, the one it took, how its beliefs moved and
++    # whether its persona gave up here. Written by the engine, read by the report and the comparison.
++    agent_events: Mapped[list] = mapped_column(JSON, default=list)
++    # The universal / persona_specific comparison for this run (same content as summary.persona_comparison).
++    persona_comparison: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+ 
+ 
+ class Issue(Base):
+@@ -85,6 +90,8 @@ class Issue(Base):
+     severity: Mapped[str] = mapped_column(String(10))  # low|medium|high
+     page_url: Mapped[str] = mapped_column(String(2048))
+     related_agent: Mapped[str | None] = mapped_column(String(60), nullable=True)
++    # Every agent that hit this defect, not only the one that reported it first.
++    related_agents: Mapped[list] = mapped_column(JSON, default=list)
+     detected_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+ 
+ 
+diff --git a/ugentix-backend/app/services/data.py b/ugentix-backend/app/services/data.py
+index 67325c1..d271105 100644
+--- a/ugentix-backend/app/services/data.py
++++ b/ugentix-backend/app/services/data.py
+@@ -90,6 +90,8 @@ def ser_issue(i: Issue) -> dict:
+            "detected_at": iso(i.detected_at)}
+     if i.related_agent:
+         out["related_agent"] = i.related_agent
++    if i.related_agents:
++        out["related_agents"] = list(i.related_agents)
+     return out
+ 
+ 
+@@ -148,6 +150,7 @@ def ser_report_details(s: Simulation, app: Application, issues: list[Issue]) ->
+         "test_configuration": _config(s), "agent_run_status": s.agent_run_status,
+         "actions": s.actions, "journey_steps": s.journey_steps, "feedback_messages": s.agent_feedback,
+         "summary": s.report_summary,
++        "agent_events": s.agent_events or [],
+         "recommendations": [{"issue_id": i.issue_id, "text": RECOMMENDATIONS[i.issue_type]} for i in issues if i.issue_type in RECOMMENDATIONS],
+     }
+ 
+diff --git a/ugentix-backend/app/services/runner.py b/ugentix-backend/app/services/runner.py
+index d1a6ea2..cab8e3b 100644
+--- a/ugentix-backend/app/services/runner.py
++++ b/ugentix-backend/app/services/runner.py
+@@ -70,10 +70,29 @@ class DbSink:
+         self._flush()
+ 
+     def report(self, summary: dict) -> None:
++        """Stores the report summary. The step events go to their own column instead of bloating the summary."""
++        summary = dict(summary)
++        events = summary.pop("agent_events", None)
++        if events is not None:
++            self.sim.agent_events = list(events)
++            flag_modified(self.sim, "agent_events")
++        comparison = summary.get("persona_comparison")
++        if comparison:
++            self.sim.persona_comparison = dict(comparison)
++            flag_modified(self.sim, "persona_comparison")
+         self.sim.report_summary = summary
+         flag_modified(self.sim, "report_summary")
+         self.db.commit()
+ 
++    def issue_attribution(self, issue_id: str, agents: list[str]) -> None:
++        """Another agent hit an issue that is already reported: add its name to the issue instead of a new row."""
++        row = self.db.get(Issue, issue_id)
++        if row is None:
++            return
++        row.related_agents = list(agents)
++        flag_modified(row, "related_agents")
++        self.db.commit()
++
+     def feedback(self, agent_id, feedback_type, description, related_issue_ids=None, recommendation=None) -> None:
+         item = {"feedback_id": new_id("fb"), "agent_id": agent_id, "feedback_type": feedback_type,
+                 "feedback_description": description, "timestamp": iso(utcnow()),
+diff --git a/ugentix-backend/tests/test_cognitive_wiring.py b/ugentix-backend/tests/test_cognitive_wiring.py
+new file mode 100644
+index 0000000..81f791e
+--- /dev/null
++++ b/ugentix-backend/tests/test_cognitive_wiring.py
+@@ -0,0 +1,233 @@
++"""Tests for the wiring between a run and the three new packages.
++
++No browser and no network: every test here exercises the seam (persona choice, scoring, attribution, report
++sections, the database columns), not the site under test. The browser-level proof lives in test_engine.py and
++test_llm.py, which now run through this same seam.
++"""
++import unittest
++
++from ai_engine.cognitive import PERSONA_SPECIFIC, UNIVERSAL, AgentRun, compare_runs
++from ai_engine.cognitive_bridge import (CognitiveAgent, compare, page_dict, persona_for_agent, persona_matrix)
++from ai_engine.detector import Finding, IssueDetector, defect_key
++from ai_engine.llm.client import LLMClient, LLMConfig
++from ai_engine.llm.decider import LLMDecider
++from ai_engine.llm.prompts import persona_for
++from ai_engine.models import Observation, PageCheck
++from ai_engine.report import build_report
++
++MOCK = LLMConfig(mode="auto", provider="mock", model="mock-llm", max_calls=200)
++
++PRICE_PAGE = {
++    "url": "https://shop.example/pricing", "title": "Plans", "text": "Contact us for a quote about your plan.",
++    "headings": [1], "links": [{"text": "Contact us", "href": "https://shop.example/contact"},
++                               {"text": "About", "href": "https://shop.example/about"}],
++    "buttons": [], "inputs": [], "forms": [], "unnamed_controls": [], "unlabeled_inputs": [], "load_ms": 700,
++}
++
++
++def obs_from(page: dict) -> Observation:
++    return Observation(url=page["url"], title=page["title"], text=page["text"],
++                       links=[{**l, "i": i, "name": ""} for i, l in enumerate(page["links"])],
++                       headings=page["headings"])
++
++
++class PersonaChoiceTests(unittest.TestCase):
++    def test_each_agent_type_gets_its_persona(self):
++        self.assertEqual(persona_for_agent("GoalOrientedAgent").id, "price_seeker")
++        self.assertEqual(persona_for_agent("ExplorerAgent").id, "explorer")
++        self.assertEqual(persona_for_agent("AccessibilityAgent").id, "keyboard_user")
++        self.assertEqual(persona_for_agent("FrustratedAgent").id, "clutter_lost")
++
++    def test_an_explicit_persona_id_wins(self):
++        self.assertEqual(persona_for_agent("GoalOrientedAgent", {"persona_id": "trust_guardian"}).id, "trust_guardian")
++
++    def test_an_unknown_persona_id_falls_back_instead_of_crashing(self):
++        self.assertEqual(persona_for_agent("ExplorerAgent", {"persona_id": "nope"}).id, "explorer")
++
++    def test_the_five_personas_ship_with_the_package(self):
++        self.assertEqual(sorted(persona_matrix().ids),
++                         ["clutter_lost", "explorer", "keyboard_user", "price_seeker", "trust_guardian"])
++
++
++class ScoringTests(unittest.TestCase):
++    def setUp(self):
++        self.agent = CognitiveAgent("a1", "GoalOrientedAgent")
++        self.obs = obs_from(PRICE_PAGE)
++        self.options = [{"id": "0", "action": "click", "label": "Contact us", "rating": 0.8},
++                        {"id": "1", "action": "click", "label": "About", "rating": 0.7}]
++
++    def test_every_step_is_scored_and_recorded(self):
++        chosen, event = self.agent.choose(self.obs, self.options, step=1)
++        self.assertIsNotNone(event)
++        self.assertEqual(event.persona_id, "price_seeker")
++        self.assertEqual(set(event.option_scores), {"0", "1"})
++        self.assertIn(event.chosen, {"0", "1"})
++        self.assertAlmostEqual(sum(event.weights.values()), 1.0, places=6)
++        self.assertEqual(self.agent.run.steps, 1)
++
++    def test_the_models_rating_narrows_the_field_and_the_arithmetic_decides(self):
++        options = [{"id": "0", "action": "click", "label": "Contact us", "rating": 0.9},
++                   {"id": "1", "action": "click", "label": "About", "rating": 0.2}]
++        chosen, event = self.agent.choose(self.obs, options, step=1)
++        # 0.2 is more than RATING_BAND below 0.9, so only the first option was scored at all
++        self.assertEqual(set(event.option_scores), {"0"})
++        self.assertEqual(chosen["id"], "0")
++
++    def test_beliefs_move_when_the_page_shows_its_price_or_hides_it(self):
++        before = self.agent.state.probabilities()["price_transparency"]
++        self.agent.choose(self.obs, self.options, step=1)
++        after = self.agent.state.probabilities()["price_transparency"]
++        self.assertLess(after, before)          # a pricing page with no price is evidence against this site
++
++    def test_a_persona_gives_up_but_not_before_it_has_looked(self):
++        first, event1 = self.agent.choose(self.obs, self.options, step=1)
++        self.assertFalse(event1.surrendered)    # too early to walk out
++        _, event3 = self.agent.choose(self.obs, self.options, step=3)
++        self.assertTrue(event3.surrendered)     # the price hunter will not fill in a form to learn the price
++        self.assertEqual(event3.surrender_reason, "below_threshold")
++        self.assertTrue(self.agent.run.surrendered)
++
++    def test_a_failed_control_is_recorded_as_friction(self):
++        self.agent.choose(self.obs, self.options, step=1)
++        self.agent.note_result(False)
++        self.assertTrue(any(f.kind == "failed_action" for f in self.agent.run.events[-1].frictions))
++
++    def test_the_explorer_does_not_give_up_where_the_price_hunter_does(self):
++        explorer = CognitiveAgent("a2", "ExplorerAgent")
++        _, event = explorer.choose(self.obs, self.options, step=3)
++        self.assertFalse(event.surrendered)
++
++
++class DeciderReplyTests(unittest.TestCase):
++    def setUp(self):
++        self.d = LLMDecider(LLMClient(MOCK), "ExplorerAgent", persona_for("ExplorerAgent"), "http://shop.example/")
++        self.elements = [{"id": 1, "kind": "link", "text": "Pricing", "href": "http://shop.example/pricing"},
++                         {"id": 2, "kind": "button", "text": "Buy now", "risky": True},
++                         {"id": 3, "kind": "input", "type": "password", "text": "Password", "sensitive": True}]
++
++    def test_several_options_one_review_one_reply(self):
++        reply = self.d.build_reply({"options": [{"action": "click", "target": 1, "rating": 0.9, "thought": "pricing"},
++                                                {"action": "scroll", "rating": 0.4}],
++                                    "findings": [{"issue_type": "usability", "severity": "low", "text": "No prices shown."}]},
++                                   self.elements)
++        self.assertEqual([d.action for d in reply.decisions], ["click", "scroll"])
++        self.assertEqual(reply.chosen.target, 1)
++        self.assertEqual(reply.findings[0]["issue_type"], "usability")
++        self.assertEqual(reply.decisions[0].label, "Pricing")
++
++    def test_a_risky_or_credential_option_is_dropped_not_executed(self):
++        reply = self.d.build_reply({"options": [{"action": "click", "target": 2, "rating": 0.9},
++                                                {"action": "fill", "target": 3, "value": "hunter2", "rating": 0.8},
++                                                {"action": "scroll", "rating": 0.3}]}, self.elements)
++        self.assertEqual([d.action for d in reply.decisions], ["scroll"])
++        self.assertEqual(len(reply.blocked), 2)
++
++    def test_the_old_single_action_reply_still_works(self):
++        reply = self.d.build_reply({"action": "click", "target": 1, "thought": "go"}, self.elements)
++        self.assertEqual(reply.chosen.action, "click")
++        self.assertEqual(reply.chosen.target, 1)
++
++    def test_finish_ends_the_turn(self):
++        reply = self.d.build_reply({"finish": {"success": False, "reason": "nothing left"}, "options": []}, self.elements)
++        self.assertEqual(reply.chosen.action, "finish")
++        self.assertFalse(reply.chosen.success)
++
++    def test_the_whole_reply_comes_from_one_model_call(self):
++        client = LLMClient(MOCK)
++        d = LLMDecider(client, "ExplorerAgent", persona_for("ExplorerAgent"), "http://shop.example/")
++        state = {"elements": self.elements, "page": {"url": "http://shop.example/", "text": "hello"},
++                 "step": 1, "visited_pages": []}
++        reply = d.propose("explore", state)
++        self.assertIsNotNone(reply)
++        self.assertEqual(client.calls, 1)
++
++
++class AttributionTests(unittest.TestCase):
++    def test_two_agents_hit_one_defect_and_both_keep_their_name(self):
++        detector = IssueDetector()
++        check = PageCheck("a1", "missing_title", "http://shop.example/")
++        new, touched = detector.analyze_all("a1", [], [check])
++        self.assertEqual(len(new), 1)
++        new2, touched2 = detector.analyze_all("a2", [], [PageCheck("a2", "missing_title", "http://shop.example/")])
++        self.assertEqual(new2, [])                       # one issue, not two rows
++        self.assertEqual(touched2[0].attributed_to, ["a1", "a2"])  # but both agents are on it
++
++    def test_the_same_agent_does_not_report_the_same_defect_twice(self):
++        detector = IssueDetector()
++        check = PageCheck("a1", "missing_title", "http://shop.example/")
++        detector.analyze("a1", [], [check])
++        self.assertEqual(detector.analyze("a1", [], [check]), [])
++
++    def test_a_defect_key_is_stable_for_broken_links(self):
++        f1 = Finding("broken_link", "high", "x", "http://s/gone", "a1")
++        f2 = Finding("broken_link", "high", "different words", "http://s/gone", "a2")
++        self.assertEqual(defect_key(f1), defect_key(f2))
++
++
++class ReportSectionTests(unittest.TestCase):
++    def setUp(self):
++        runs = []
++        for persona_id, page in (("explorer", "https://s.example/pricing"), ("price_seeker", "https://s.example/pricing")):
++            run = AgentRun("a_" + persona_id, persona_id)
++            friction = type("F", (), {"kind": "surrender", "feature": "price", "severity": 0.2})()
++            run.events = [type("E", (), {"page_url": page, "step": 1, "surrendered": persona_id == "price_seeker",
++                                         "frictions": (friction,) if persona_id == "price_seeker" else ()})()]
++            runs.append(run)
++        self.comparison = compare(runs)
++
++    def test_the_comparison_says_who_a_friction_is_for(self):
++        self.assertEqual(self.comparison["counts"][PERSONA_SPECIFIC], 1)
++        self.assertEqual(self.comparison["headline_lines"][0].split(" -> ")[1].split(":")[0], PERSONA_SPECIFIC)
++        self.assertTrue(self.comparison["surrender_map"]["price_seeker"]["page_url"].endswith("/pricing"))
++
++    def test_the_report_carries_the_section_and_the_per_issue_attribution(self):
++        issues = [{"issue_id": "issue_1", "issue_type": "missing_label", "severity": "high", "description": "d",
++                   "page_url": "https://s.example/", "related_agent": "a1", "related_agents": ["a1", "a2"]}]
++        report = build_report("t1", "completed", issues, [], [], {"a1": []}, ["https://s.example/"], [], comparison=self.comparison)
++        summary = report["summary"]
++        self.assertEqual(summary["persona_comparison"]["counts"][PERSONA_SPECIFIC], 1)
++        self.assertEqual(summary["issues_by_agent"], {"a1": ["issue_1"], "a2": ["issue_1"]})
++        self.assertEqual(report["detected_issues"][0]["related_agents"], ["a1", "a2"])
++
++    def test_a_run_without_personas_has_an_empty_section_not_a_missing_key(self):
++        report = build_report("t2", "completed", [], [], [], {}, [], [])
++        self.assertEqual(report["summary"]["persona_comparison"], {})
++        self.assertEqual(report["summary"]["issues_by_agent"], {})
++
++
++class DatabaseColumnTests(unittest.TestCase):
++    def test_the_manual_migration_adds_the_new_columns_to_an_old_database(self):
++        import tempfile, os
++        from sqlalchemy import create_engine, inspect, text
++        import app.database as database
++
++        path = os.path.join(tempfile.mkdtemp(), "old.db")
++        old = create_engine(f"sqlite:///{path}")
++        with old.begin() as conn:  # a database from before this increment
++            conn.execute(text("CREATE TABLE simulations (simulation_id VARCHAR(40) PRIMARY KEY)"))
++            conn.execute(text("CREATE TABLE issues (issue_id VARCHAR(40) PRIMARY KEY)"))
++        old.dispose()
++
++        fresh = create_engine(f"sqlite:///{path}")
++        original, database.engine = database.engine, fresh
++        try:
++            database._add_missing_columns()
++            database._add_missing_columns()  # idempotent: a second start must not fail
++            sim_cols = {c["name"] for c in inspect(fresh).get_columns("simulations")}
++            issue_cols = {c["name"] for c in inspect(fresh).get_columns("issues")}
++        finally:
++            database.engine = original
++            fresh.dispose()
++        self.assertTrue({"report_summary", "agent_events", "persona_comparison"} <= sim_cols)
++        self.assertIn("related_agents", issue_cols)
++
++
++class PageFactsTests(unittest.TestCase):
++    def test_the_page_dict_carries_what_the_features_read(self):
++        page = page_dict(obs_from(PRICE_PAGE), load_ms=900)
++        self.assertEqual(page["load_ms"], 900)
++        self.assertTrue(page["links"] and page["headings"] == [1])
++
++
++if __name__ == "__main__":
++    unittest.main()

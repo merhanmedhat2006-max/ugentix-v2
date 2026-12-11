@@ -1,0 +1,34 @@
+{
+  "fixture": {
+    "kind": "synthetic",
+    "provider": "serper",
+    "method": "POST",
+    "url": "https://google.serper.dev/search",
+    "created": "2026-12-11",
+    "schema_source": "https://serper.dev/playground",
+    "note": "fictional vendors on reserved example.com domains; the JSON shape follows the provider's documented response schema. No live API key was available, so this is NOT a capture of a real search result."
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+    "searchParameters": {
+      "q": "zephyr analytics pricing",
+      "type": "search",
+      "num": 3
+    },
+    "organic": [
+      {
+        "title": "Zephyr Analytics Pricing",
+        "link": "https://zephyr.example.com/pricing",
+        "snippet": "Starter $29/month, Growth $99/month, Enterprise custom.",
+        "position": 1
+      },
+      {
+        "title": "Northwind Metrics",
+        "link": "https://northwind.example.org/",
+        "snippet": "Metrics dashboards for small teams, free up to 3 seats.",
+        "position": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const token = process.argv[2];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1360, height: 1500 } });
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto('http://127.0.0.1:4173/login');
+await page.evaluate((t) => { localStorage.setItem('ugentix_access_token', t); }, token);
+await page.goto('http://127.0.0.1:4173/providers', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: '/downloads/providers.png', fullPage: true });
+console.log('h1:', await page.locator('h1').first().innerText().catch(() => 'none'));
+console.log('text:', (await page.locator('body').innerText()).slice(0, 700).replace(/\n+/g, ' | '));
+console.log('console-errors:', errors.slice(0, 4).join(' // ') || 'none');
+await browser.close();

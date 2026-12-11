@@ -1,0 +1,30 @@
+.plans { display: grid; gap: var(--space-5); grid-template-columns: 1fr; align-items: stretch; }
+@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+.plan { display: flex; flex-direction: column; gap: var(--space-3); height: 100%; }
+.plan--highlight { border: 2px solid var(--color-coral); box-shadow: var(--shadow-md); }
+.plan__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.plan__name { margin: 0; font-size: var(--text-xl); }
+.plan__tagline { margin: 0; font-size: var(--text-sm); }
+.plan__price { display: flex; align-items: baseline; gap: var(--space-2); }
+.plan__amount { font-size: var(--text-4xl); font-weight: 800; line-height: 1; }
+.plan__amount--text { font-size: var(--text-2xl); }
+.plan__period { color: var(--color-text-secondary); font-size: var(--text-sm); }
+.plan > .ux-badge { align-self: flex-start; }
+.plan__list, .plan__limits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-sm); }
+.plan__list li, .plan__limits li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.plan__list svg { color: var(--color-success); flex: none; margin-top: 3px; }
+.plan__limits { flex: 1; border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+.plan__limits h4 { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+.plan__limits li { color: var(--color-text-secondary); }
+.plan__limits svg { flex: none; margin-top: 3px; }
+
+.compare { overflow-x: auto; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.compare__table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--text-sm); }
+.compare__table th, .compare__table td { padding: var(--space-3) var(--space-4); text-align: center; border-bottom: 1px solid var(--color-border); }
+.compare__table thead th { background: var(--color-soft-blue); font-weight: 700; }
+.compare__table tbody th { text-align: start; font-weight: 600; position: sticky; inset-inline-start: 0; background: var(--color-white); }
+.compare__table thead th:first-child { text-align: start; position: sticky; inset-inline-start: 0; }
+.compare__table tbody tr:last-child th, .compare__table tbody tr:last-child td { border-bottom: 0; }
+.compare__table td svg { color: var(--color-success); vertical-align: middle; }
+.compare__table td svg.compare__no { color: var(--color-text-secondary); opacity: 0.5; }
+.compare__planned { display: inline-block; padding: 1px var(--space-3); border-radius: var(--radius-pill); background: var(--color-warning-bg); font-size: var(--text-xs); font-weight: 600; }

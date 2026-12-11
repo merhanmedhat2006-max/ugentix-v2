@@ -1,0 +1,19 @@
+.auth { display: grid; min-height: calc(100vh - var(--navbar-height)); background: linear-gradient(180deg, var(--color-sky) 0%, var(--color-bg) 60%); }
+.auth__panel { display: none; position: relative; overflow: hidden; align-items: center; justify-content: flex-end; flex-direction: column; background: linear-gradient(160deg, var(--color-agent-explorer), var(--color-agent-accessibility)); padding: var(--space-6); }
+.auth__panel img { width: min(360px, 90%); max-height: 70vh; object-fit: contain; border-radius: var(--radius-xl); }
+.auth__panel-text { margin: var(--space-4) 0 0; font-size: var(--text-xl); font-weight: 800; color: var(--color-navy); text-align: center; }
+.auth__main { display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-4) var(--space-8); }
+.auth__card { width: 100%; max-width: 460px; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); padding: var(--space-6) var(--space-5); }
+@media (min-width: 640px) { .auth__card { padding: var(--space-7) var(--space-6); } }
+@media (min-width: 1024px) { .auth { grid-template-columns: minmax(320px, 0.8fr) 1.2fr; } .auth__panel { display: flex; } }
+.auth__title { font-size: var(--text-2xl); margin-bottom: var(--space-2); }
+.auth__subtitle { margin-bottom: var(--space-4); }
+.auth__demo { margin-bottom: var(--space-4); }
+.auth__form { display: grid; gap: var(--space-4); }
+.auth__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.auth__link { color: var(--color-navy); font-weight: 600; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+.auth__link:hover { color: var(--color-coral-hover); }
+.auth__footer { margin-top: var(--space-5); text-align: center; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.auth__footer p { margin: 0; }
+.auth__success { display: grid; gap: var(--space-4); text-align: center; justify-items: center; }
+.auth__success .ux-state__icon { margin-bottom: 0; background: var(--color-success-bg); color: var(--color-success); }

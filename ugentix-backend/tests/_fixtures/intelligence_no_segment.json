@@ -1,0 +1,2578 @@
+{
+ "status": "computed",
+ "generated_at": "2026-12-11T01:36:48Z",
+ "target_url": "https://books.toscrape.com/",
+ "graph": {
+  "status": "computed",
+  "method": {
+   "library": "networkx",
+   "version": "3.4.2",
+   "pagerank": "power iteration in plain Python (no SciPy needed)",
+   "source": "run steps, pages and findings"
+  },
+  "graph": {
+   "nodes": 29,
+   "edges": 22,
+   "by_type": {
+    "page": 5,
+    "component": 4,
+    "action": 15,
+    "error": 5
+   },
+   "entry_pages": []
+  },
+  "metrics": {
+   "top_pages": [
+    {
+     "node": "page:https-books-toscrape-com",
+     "label": "https://books.toscrape.com/",
+     "type": "page",
+     "score": 0.0704
+    },
+    {
+     "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "label": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+     "type": "page",
+     "score": 0.0533
+    },
+    {
+     "node": "page:https-books-toscrape-com-catalogue-category-books-1-index-html",
+     "label": "https://books.toscrape.com/catalogue/category/books_1/index.html",
+     "type": "page",
+     "score": 0.0272
+    },
+    {
+     "node": "page:https-books-toscrape-com-catalogue-category-books-self-help-41-i",
+     "label": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+     "type": "page",
+     "score": 0.0272
+    },
+    {
+     "node": "page:https-books-toscrape-com-catalogue-category-books-travel-2-index",
+     "label": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html",
+     "type": "page",
+     "score": 0.0272
+    }
+   ],
+   "top_pagerank": [
+    {
+     "node": "page:https-books-toscrape-com",
+     "label": "https://books.toscrape.com/",
+     "type": "page",
+     "score": 0.0704
+    },
+    {
+     "node": "error:navigation:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "label": "navigation",
+     "type": "error",
+     "score": 0.0665
+    },
+    {
+     "node": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "label": "The model stopped answering, so the accessibility audit ended early.",
+     "type": "action",
+     "score": 0.0614
+    },
+    {
+     "node": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "label": "Mistyped a page address to see how the site reacts",
+     "type": "action",
+     "score": 0.0614
+    },
+    {
+     "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "label": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+     "type": "page",
+     "score": 0.0533
+    },
+    {
+     "node": "error:accessibility-problems:https-books-toscrape-com",
+     "label": "ACCESSIBILITY_PROBLEMS",
+     "type": "error",
+     "score": 0.0473
+    }
+   ],
+   "top_centrality": [
+    {
+     "node": "page:https-books-toscrape-com",
+     "label": "https://books.toscrape.com/",
+     "type": "page",
+     "score": 0.3929
+    },
+    {
+     "node": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "label": "The model stopped answering, so the accessibility audit ended early.",
+     "type": "action",
+     "score": 0.1071
+    },
+    {
+     "node": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "label": "Mistyped a page address to see how the site reacts",
+     "type": "action",
+     "score": 0.1071
+    },
+    {
+     "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "label": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+     "type": "page",
+     "score": 0.1071
+    },
+    {
+     "node": "component:page-https-books-toscrape-com:clicked-books-while-looking-for-understand-what-all-products-off",
+     "label": "Clicked \"Books\" while looking for: Understand what All products offers and find the main pages",
+     "type": "component",
+     "score": 0.0714
+    },
+    {
+     "node": "component:page-https-books-toscrape-com:clicked-self-help-while-looking-for-reach-the-main-action-on-all",
+     "label": "Clicked \"Self Help\" while looking for: Reach the main action on All products (sign up, contact or buy)",
+     "type": "component",
+     "score": 0.0714
+    }
+   ],
+   "top_betweenness": [
+    {
+     "node": "page:https-books-toscrape-com",
+     "label": "https://books.toscrape.com/",
+     "type": "page",
+     "score": 0.4233
+    },
+    {
+     "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "label": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+     "type": "page",
+     "score": 0.1323
+    },
+    {
+     "node": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "label": "The model stopped answering, so the accessibility audit ended early.",
+     "type": "action",
+     "score": 0.0476
+    },
+    {
+     "node": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "label": "Mistyped a page address to see how the site reacts",
+     "type": "action",
+     "score": 0.0476
+    },
+    {
+     "node": "component:page-https-books-toscrape-com:clicked-books-while-looking-for-understand-what-all-products-off",
+     "label": "Clicked \"Books\" while looking for: Understand what All products offers and find the main pages",
+     "type": "component",
+     "score": 0.0476
+    },
+    {
+     "node": "component:page-https-books-toscrape-com:clicked-self-help-while-looking-for-reach-the-main-action-on-all",
+     "label": "Clicked \"Self Help\" while looking for: Reach the main action on All products (sign up, contact or buy)",
+     "type": "component",
+     "score": 0.0476
+    }
+   ],
+   "communities": [
+    {
+     "id": 1,
+     "size": 6,
+     "members": [
+      "accessibility",
+      "functional",
+      "https://books.toscrape.com/",
+      "https://books.toscrape.com/catalogue/category/books_1/index.html",
+      "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+      "https://books.toscrape.com/catalogue/category/books/travel_2/index.html"
+     ]
+    },
+    {
+     "id": 2,
+     "size": 4,
+     "members": [
+      "Mistyped a page address to see how the site reacts",
+      "DEAD_END_404",
+      "navigation",
+      "https://books.toscrape.com/__ugentix_page_that_does_not_exist__"
+     ]
+    },
+    {
+     "id": 3,
+     "size": 2,
+     "members": [
+      "Clicked \"Books\" while looking for: Understand what All products offers and find the main pages",
+      "Clicked \"Books\" while looking for: Understand what All products offers and find the main pages"
+     ]
+    },
+    {
+     "id": 4,
+     "size": 2,
+     "members": [
+      "Clicked \"Self Help\" while looking for: Reach the main action on All products (sign up, contact or buy)",
+      "Clicked \"Self Help\" while looking for: Reach the main action on All products (sign up, contact or buy)"
+     ]
+    }
+   ],
+   "articulation_points": [
+    "https://books.toscrape.com/"
+   ],
+   "bridges": [
+    {
+     "from": "https://books.toscrape.com/",
+     "to": "https://books.toscrape.com/catalogue/category/books_1/index.html"
+    },
+    {
+     "from": "https://books.toscrape.com/",
+     "to": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html"
+    },
+    {
+     "from": "https://books.toscrape.com/",
+     "to": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html"
+    },
+    {
+     "from": "https://books.toscrape.com/",
+     "to": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__"
+    }
+   ]
+  },
+  "risk": {
+   "by_page": [
+    {
+     "page": "https://books.toscrape.com/",
+     "points": 5.0
+    },
+    {
+     "page": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+     "points": 1.0
+    }
+   ],
+   "pages_with_defects": 2
+  },
+  "priorities": [
+   {
+    "node": "page:https-books-toscrape-com",
+    "label": "https://books.toscrape.com/",
+    "score": 3.2143,
+    "factors": {
+     "risk": 5.0,
+     "centrality": 0.3929,
+     "novelty": 0.6,
+     "state": "untested"
+    },
+    "reason": "5 points of defect evidence on this page, centrality 0.39, state untested"
+   },
+   {
+    "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+    "label": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+    "score": 0.7286,
+    "factors": {
+     "risk": 1.0,
+     "centrality": 0.1071,
+     "novelty": 0.6,
+     "state": "untested"
+    },
+    "reason": "1 points of defect evidence on this page, centrality 0.11, state untested"
+   },
+   {
+    "node": "page:https-books-toscrape-com-catalogue-category-books-1-index-html",
+    "label": "https://books.toscrape.com/catalogue/category/books_1/index.html",
+    "score": 0.3214,
+    "factors": {
+     "risk": 0.0,
+     "centrality": 0.0357,
+     "novelty": 0.6,
+     "state": "untested"
+    },
+    "reason": "0 points of defect evidence on this page, centrality 0.04, state untested"
+   },
+   {
+    "node": "page:https-books-toscrape-com-catalogue-category-books-self-help-41-i",
+    "label": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+    "score": 0.3214,
+    "factors": {
+     "risk": 0.0,
+     "centrality": 0.0357,
+     "novelty": 0.6,
+     "state": "untested"
+    },
+    "reason": "0 points of defect evidence on this page, centrality 0.04, state untested"
+   },
+   {
+    "node": "page:https-books-toscrape-com-catalogue-category-books-travel-2-index",
+    "label": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html",
+    "score": 0.3214,
+    "factors": {
+     "risk": 0.0,
+     "centrality": 0.0357,
+     "novelty": 0.6,
+     "state": "untested"
+    },
+    "reason": "0 points of defect evidence on this page, centrality 0.04, state untested"
+   }
+  ],
+  "impact": [
+   {
+    "page": "https://books.toscrape.com/",
+    "node": "page:https-books-toscrape-com",
+    "pages_downstream": 4,
+    "downstream": [
+     "page:https-books-toscrape-com-catalogue-category-books-1-index-html",
+     "page:https-books-toscrape-com-catalogue-category-books-self-help-41-i",
+     "page:https-books-toscrape-com-catalogue-category-books-travel-2-index",
+     "page:https-books-toscrape-com-ugentix-page-that-does-not-exist"
+    ],
+    "reason": "4 page(s) sit behind this one in the visitor's path"
+   },
+   {
+    "page": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+    "node": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+    "pages_downstream": 0,
+    "downstream": [],
+    "reason": "0 page(s) sit behind this one in the visitor's path"
+   },
+   {
+    "page": "https://books.toscrape.com/catalogue/category/books_1/index.html",
+    "node": "page:https-books-toscrape-com-catalogue-category-books-1-index-html",
+    "pages_downstream": 4,
+    "downstream": [
+     "page:https-books-toscrape-com",
+     "page:https-books-toscrape-com-catalogue-category-books-self-help-41-i",
+     "page:https-books-toscrape-com-catalogue-category-books-travel-2-index",
+     "page:https-books-toscrape-com-ugentix-page-that-does-not-exist"
+    ],
+    "reason": "4 page(s) sit behind this one in the visitor's path"
+   },
+   {
+    "page": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+    "node": "page:https-books-toscrape-com-catalogue-category-books-self-help-41-i",
+    "pages_downstream": 0,
+    "downstream": [],
+    "reason": "0 page(s) sit behind this one in the visitor's path"
+   },
+   {
+    "page": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html",
+    "node": "page:https-books-toscrape-com-catalogue-category-books-travel-2-index",
+    "pages_downstream": 0,
+    "downstream": [],
+    "reason": "0 page(s) sit behind this one in the visitor's path"
+   }
+  ],
+  "coverage": {
+   "node_ratio": 0.8276,
+   "edge_ratio": 0.2273,
+   "summary": "83% of nodes reached (29 known); 23% of edges traversed (22 known); 2 navigation loop(s) observed",
+   "by_node_type": {
+    "page": {
+     "total": 5,
+     "visited": 5,
+     "ratio": 1.0
+    },
+    "component": {
+     "total": 4,
+     "visited": 4,
+     "ratio": 1.0
+    },
+    "feature": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    },
+    "action": {
+     "total": 15,
+     "visited": 15,
+     "ratio": 1.0
+    },
+    "state": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    },
+    "workflow": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    },
+    "api_endpoint": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    },
+    "error": {
+     "total": 5,
+     "visited": 0,
+     "ratio": 0.0
+    },
+    "test_case": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    },
+    "persona": {
+     "total": 0,
+     "visited": 0,
+     "ratio": 1.0
+    }
+   },
+   "by_edge_type": {
+    "navigates_to": {
+     "total": 5,
+     "traversed": 5,
+     "ratio": 1.0
+    },
+    "triggers": {
+     "total": 3,
+     "traversed": 0,
+     "ratio": 0.0
+    },
+    "depends_on": {
+     "total": 4,
+     "traversed": 0,
+     "ratio": 0.0
+    },
+    "fails_at": {
+     "total": 4,
+     "traversed": 0,
+     "ratio": 0.0
+    },
+    "blocks": {
+     "total": 2,
+     "traversed": 0,
+     "ratio": 0.0
+    },
+    "affects": {
+     "total": 0,
+     "traversed": 0,
+     "ratio": 1.0
+    },
+    "requires": {
+     "total": 4,
+     "traversed": 0,
+     "ratio": 0.0
+    },
+    "tested_by": {
+     "total": 0,
+     "traversed": 0,
+     "ratio": 1.0
+    }
+   },
+   "unvisited": [
+    "error:accessibility-problems:https-books-toscrape-com",
+    "error:accessibility:https-books-toscrape-com",
+    "error:dead-end-404:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+    "error:functional:https-books-toscrape-com",
+    "error:navigation:https-books-toscrape-com-ugentix-page-that-does-not-exist"
+   ],
+   "untraversed_edges": [
+    {
+     "source": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "target": "error:accessibility-problems:https-books-toscrape-com",
+     "type": "fails_at"
+    },
+    {
+     "source": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "target": "page:https-books-toscrape-com",
+     "type": "fails_at"
+    },
+    {
+     "source": "action:click:clicked-books-while-looking-for-understand-what-all-products-off",
+     "target": "component:page-https-books-toscrape-com:clicked-books-while-looking-for-understand-what-all-products-off",
+     "type": "requires"
+    },
+    {
+     "source": "action:click:clicked-self-help-while-looking-for-reach-the-main-action-on-all",
+     "target": "component:page-https-books-toscrape-com:clicked-self-help-while-looking-for-reach-the-main-action-on-all",
+     "type": "requires"
+    },
+    {
+     "source": "action:click:the-model-stopped-answering-so-the-explorer-finished-early",
+     "target": "component:page-https-books-toscrape-com:the-model-stopped-answering-so-the-explorer-finished-early",
+     "type": "requires"
+    },
+    {
+     "source": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "target": "error:dead-end-404:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "type": "fails_at"
+    },
+    {
+     "source": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "target": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "type": "fails_at"
+    },
+    {
+     "source": "action:keyboard:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "target": "component:page-https-books-toscrape-com:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "type": "requires"
+    },
+    {
+     "source": "error:accessibility-problems:https-books-toscrape-com",
+     "target": "action:check-label:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "type": "blocks"
+    },
+    {
+     "source": "error:dead-end-404:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "target": "action:goto:mistyped-a-page-address-to-see-how-the-site-reacts",
+     "type": "blocks"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "component:page-https-books-toscrape-com:clicked-books-while-looking-for-understand-what-all-products-off",
+     "type": "depends_on"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "component:page-https-books-toscrape-com:clicked-self-help-while-looking-for-reach-the-main-action-on-all",
+     "type": "depends_on"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "component:page-https-books-toscrape-com:the-model-stopped-answering-so-the-accessibility-audit-ended-ear",
+     "type": "depends_on"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "component:page-https-books-toscrape-com:the-model-stopped-answering-so-the-explorer-finished-early",
+     "type": "depends_on"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "error:accessibility:https-books-toscrape-com",
+     "type": "triggers"
+    },
+    {
+     "source": "page:https-books-toscrape-com",
+     "target": "error:functional:https-books-toscrape-com",
+     "type": "triggers"
+    },
+    {
+     "source": "page:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "target": "error:navigation:https-books-toscrape-com-ugentix-page-that-does-not-exist",
+     "type": "triggers"
+    }
+   ],
+   "unvisited_reachable": [],
+   "untested_paths": [],
+   "loops": [
+    {
+     "kind": "observed",
+     "nodes": [
+      "page:https-books-toscrape-com"
+     ],
+     "length": 1,
+     "repeats": 9,
+     "agents": [
+      "agent_accessibility",
+      "agent_explorer",
+      "agent_frustrated",
+      "agent_goal"
+     ]
+    },
+    {
+     "kind": "observed",
+     "nodes": [
+      "page:https-books-toscrape-com",
+      "page:https-books-toscrape-com-catalogue-category-books-1-index-html"
+     ],
+     "length": 2,
+     "repeats": 1,
+     "agents": [
+      "agent_goal"
+     ]
+    },
+    {
+     "kind": "structural",
+     "nodes": [
+      "page:https-books-toscrape-com",
+      "page:https-books-toscrape-com-catalogue-category-books-1-index-html"
+     ],
+     "length": 2,
+     "repeats": 1,
+     "agents": []
+    }
+   ],
+   "tested": [],
+   "failures": {
+    "page:https-books-toscrape-com": 3,
+    "page:https-books-toscrape-com-ugentix-page-that-does-not-exist": 2
+   }
+  },
+  "explanation": [
+   {
+    "claim": "Visitors concentrate on \"https://books.toscrape.com/\": it has the highest PageRank (0.070) of 29 nodes.",
+    "basis": {
+     "metric": "pagerank",
+     "value": 0.0704,
+     "nodes": 29
+    },
+    "verified": true
+   },
+   {
+    "claim": "1 page(s) hold the site together: losing one disconnects the rest (https://books.toscrape.com/).",
+    "basis": {
+     "metric": "articulation_points",
+     "count": 1
+    },
+    "verified": true
+   },
+   {
+    "claim": "4 navigation link(s) are the only path between two parts of the site, so a broken one strands visitors.",
+    "basis": {
+     "metric": "bridges",
+     "count": 4
+    },
+    "verified": true
+   },
+   {
+    "claim": "The page to fix first is \"https://books.toscrape.com/\": 5 points of defect evidence on this page, centrality 0.39, state untested.",
+    "basis": {
+     "metric": "risk_aware_priority",
+     "factors": {
+      "risk": 5.0,
+      "centrality": 0.3929,
+      "novelty": 0.6,
+      "state": "untested"
+     }
+    },
+    "verified": true
+   }
+  ],
+  "limitations": []
+ },
+ "market": {
+  "status": "computed",
+  "method": {
+   "backend": "lexical",
+   "model": "tf-idf (1-2 grams, sublinear tf) via scikit-learn",
+   "dimension": 1376,
+   "neural": false,
+   "clustering": "hdbscan",
+   "items": 67
+  },
+  "backend": {
+   "name": "tfidf-sklearn",
+   "kind": "lexical",
+   "model": "tf-idf (1-2 grams, sublinear tf) via scikit-learn",
+   "dimension": 1376,
+   "deterministic": true,
+   "degraded": true,
+   "reason": "sentence-transformers backend unusable (ModuleNotFoundError: No module named 'sentence_transformers'); using scikit-learn TF-IDF"
+  },
+  "retrieval": [
+   {
+    "question": "mixed_content 1 resource request(s) failed on this page, for example http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js (mixed-content).",
+    "hits": [
+     {
+      "evidence_id": "ev-071764b96410",
+      "url": "https://books.toscrape.com/",
+      "title": "books.toscrape.com",
+      "score": 0.1339,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:44"
+     },
+     {
+      "evidence_id": "ev-763a6f9bc4ae",
+      "url": "https://webscrape.ai/scrapers/books-to-scrape",
+      "title": "Webscrape AI",
+      "score": 0.0943,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:47"
+     },
+     {
+      "evidence_id": "ev-52472bce24ea",
+      "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+      "title": "Octoparse",
+      "score": 0.0935,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:46"
+     }
+    ]
+   },
+   {
+    "question": "poor_404 The 'page not found' page offers no link back to the site.",
+    "hits": [
+     {
+      "evidence_id": "ev-763a6f9bc4ae",
+      "url": "https://webscrape.ai/scrapers/books-to-scrape",
+      "title": "Webscrape AI",
+      "score": 0.1516,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:47"
+     },
+     {
+      "evidence_id": "ev-292e76f8ff2f",
+      "url": "https://webscrape.ai/scrapers/books-to-scrape",
+      "title": "Webscrape AI",
+      "score": 0.1141,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:47"
+     },
+     {
+      "evidence_id": "ev-52472bce24ea",
+      "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+      "title": "Octoparse",
+      "score": 0.1049,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:46"
+     }
+    ]
+   },
+   {
+    "question": "heading_skip Heading levels are skipped (for example h1 followed by h3).",
+    "hits": [
+     {
+      "evidence_id": "ev-f7814cdf8bae",
+      "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+      "title": "import.io",
+      "score": 0.1446,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:47"
+     },
+     {
+      "evidence_id": "ev-8adf97725033",
+      "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+      "title": "import.io",
+      "score": 0.1229,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:47"
+     },
+     {
+      "evidence_id": "ev-c10646d2c710",
+      "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+      "title": "Graduate School USA",
+      "score": 0.1177,
+      "verified": true,
+      "retrieved_at": "2026-12-11T01:36:45"
+     }
+    ]
+   }
+  ],
+  "segments": [],
+  "voice": {
+   "customer": 0,
+   "competitor": 27,
+   "vendor": 4,
+   "unclear": 37
+  },
+  "no_segment_reason": "none of the 68 sources read like a buyer's own words: 27 describe competitors or products and 4 are vendor pages, so no customer group is claimed",
+  "topics": [
+   {
+    "label": "octoparse / step / capability",
+    "size": 9,
+    "top_terms": [
+     "octoparse",
+     "step",
+     "capability"
+    ],
+    "headline": "Octoparse",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data"
+   },
+   {
+    "label": "graduate / school / usa",
+    "size": 8,
+    "top_terms": [
+     "graduate",
+     "school",
+     "usa"
+    ],
+    "headline": "Graduate School USA",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices"
+   },
+   {
+    "label": "beautiful / requests / soup",
+    "size": 3,
+    "top_terms": [
+     "beautiful",
+     "requests",
+     "soup"
+    ],
+    "headline": "Graduate School USA",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices"
+   },
+   {
+    "label": "december / public / api",
+    "size": 3,
+    "top_terms": [
+     "december",
+     "public",
+     "api"
+    ],
+    "headline": "Octoparse",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data"
+   }
+  ],
+  "icps": [
+   {
+    "segment_id": "seg-0",
+    "segment": "customer / data / import",
+    "statement": "6 of 8 retrieved customer-evidence items cluster around customer, data, import",
+    "evidence_ids": [
+     "ev-8f732e4b2ee4",
+     "ev-f7814cdf8bae",
+     "ev-202c99e72eb5",
+     "ev-d5ea0ba1b84f",
+     "ev-f6c61c195c27",
+     "ev-451e679e48a8"
+    ],
+    "size": 6,
+    "share": 0.75,
+    "confidence": 0.673,
+    "status": "inferred",
+    "method": "hdbscan",
+    "limitations": [
+     "clustered from retrieved evidence, not a validated market segment",
+     "only as good as the retrieved sources; no demographic or firmographic data unless the evidence carried it"
+    ],
+    "rank": 1,
+    "limitation": "hypothesis from market text only: it has not been tested with real customers",
+    "verified": false
+   },
+   {
+    "segment_id": "seg-1",
+    "segment": "number / book / octoparse",
+    "statement": "2 of 8 retrieved customer-evidence items cluster around number, book, octoparse",
+    "evidence_ids": [
+     "ev-cdcb141c70db",
+     "ev-08754cf91223"
+    ],
+    "size": 2,
+    "share": 0.25,
+    "confidence": 0.49,
+    "status": "inferred",
+    "method": "hdbscan",
+    "limitations": [
+     "clustered from retrieved evidence, not a validated market segment",
+     "only as good as the retrieved sources; no demographic or firmographic data unless the evidence carried it"
+    ],
+    "rank": 2,
+    "limitation": "hypothesis from market text only: it has not been tested with real customers",
+    "verified": false
+   }
+  ],
+  "competitors": [
+   {
+    "name": "www.octoparse.com",
+    "mentions": 22,
+    "evidence_ids": [
+     "ev-964b9e7ad136",
+     "ev-8f732e4b2ee4",
+     "ev-f8e6ac5dea8f",
+     "ev-cff45f302397",
+     "ev-ccde87226415",
+     "ev-e36940417054"
+    ],
+    "urls": [
+     "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+     "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+     "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+     "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data"
+    ]
+   },
+   {
+    "name": "www.graduateschool.edu",
+    "mentions": 18,
+    "evidence_ids": [
+     "ev-8ad0ca51356e",
+     "ev-c10646d2c710",
+     "ev-97aaa821d288",
+     "ev-48724aa19062",
+     "ev-59d8b913f0f4",
+     "ev-900beb1a1f9a"
+    ],
+    "urls": [
+     "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+     "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+     "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+     "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices"
+    ]
+   },
+   {
+    "name": "webscrape.ai",
+    "mentions": 13,
+    "evidence_ids": [
+     "ev-e0d132ab65a2",
+     "ev-9a74770cbb0c",
+     "ev-dd623a8620cb",
+     "ev-b4dd8b83f581",
+     "ev-292e76f8ff2f",
+     "ev-0ee1c1996e82"
+    ],
+    "urls": [
+     "https://webscrape.ai/scrapers/books-to-scrape",
+     "https://webscrape.ai/scrapers/books-to-scrape",
+     "https://webscrape.ai/scrapers/books-to-scrape",
+     "https://webscrape.ai/scrapers/books-to-scrape"
+    ]
+   },
+   {
+    "name": "www.import.io",
+    "mentions": 12,
+    "evidence_ids": [
+     "ev-5f3099be6f9d",
+     "ev-d2be47411a59",
+     "ev-0e40cafa1396",
+     "ev-f7814cdf8bae",
+     "ev-8adf97725033",
+     "ev-c56fe0433c45"
+    ],
+    "urls": [
+     "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+     "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+     "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+     "https://www.import.io/post/why-do-businesses-scrape-customer-reviews"
+    ]
+   },
+   {
+    "name": "books.toscrape.com",
+    "mentions": 2,
+    "evidence_ids": [
+     "ev-071764b96410",
+     "ev-2aaf0b276803"
+    ],
+    "urls": [
+     "https://books.toscrape.com/",
+     "https://books.toscrape.com/"
+    ]
+   }
+  ],
+  "positioning": [],
+  "evidence": [
+   {
+    "id": "ev-071764b96410",
+    "url": "https://books.toscrape.com/",
+    "domain": "books.toscrape.com",
+    "title": "books.toscrape.com",
+    "snippet": "This is a demo website for web scraping purposes.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:44",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-2aaf0b276803",
+    "url": "https://books.toscrape.com/",
+    "domain": "books.toscrape.com",
+    "title": "books.toscrape.com",
+    "snippet": "Prices and ratings here were randomly assigned and have no real meaning.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:44",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-8ad0ca51356e",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Scrape book titles and their prices from books.toscrape.com using requests and Beautiful Soup libraries.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-c10646d2c710",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Advance your web scraping skills by programmatically extracting book titles and prices from a structured demo website.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-97aaa821d288",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Gain practical experience using Python's requests library and Beautiful Soup to navigate and parse HTML content.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-48724aa19062",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "The article introduces books2scrape.com, a dedicated demo website designed specifically to practice web scraping techniques, offering structured data such as book titles, prices, and ratings.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-59d8b913f0f4",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Readers are encouraged to use Python's requests library and Beautiful Soup to systematically find and extract specific elements, such as full book titles (non-truncated) and book prices converted into decimal point numbers.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-900beb1a1f9a",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "The practice exercise emphasizes solving a realistic web scraping problem, reinforcing previously demonstrated techniques and encouraging learners to independently identify HTML elements and retrieve the desired data.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-b64358477f41",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "This lesson is a preview from our Data Science & AI Certificate Online (includes software) and Python Certification Online (includes software & exam).",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-9c9decdcb6c1",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Enroll in a course for detailed lessons, live instructor support, and project-based training.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-a0caaae6969d",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "We've been playing around a bunch with scraping.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-1cbb61a50ed2",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "I'd like to give you folks a real challenge here.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-38a2fc159e4e",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Some kind person made a demo website for web scraping purposes.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-9ad1647ff5d5",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Just assigned some random prices and ratings to these books that they had data on, and now it's up to you to practice your web scraping with it.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-a383bf50affd",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: Data Analytics",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-0d82078bf916",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: Data Analytics Classes",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-efa34f039fec",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: Search:",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-61852a3aedbb",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: support@graduateschool.edu",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-f6f59325b419",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: Prepare for professional exams or credentials with the Data Analytics Certification",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-1c87a2874887",
+    "url": "https://www.graduateschool.edu/learn/data-science/web-scraping-extracting-book-titles-and-prices",
+    "domain": "www.graduateschool.edu",
+    "title": "Graduate School USA",
+    "snippet": "Graduate School USA lists this capability: Develop your team’s expertise through customized group training sessions",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:45",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-964b9e7ad136",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Goodreads discontinued its public API in December 2020.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-8f732e4b2ee4",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Here's how to get book titles, ratings, and reviews now for free, tested with 18 real rows.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 2,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-f8e6ac5dea8f",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Goodreads stopped issuing new API keys on December 8, 2020.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-cff45f302397",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "If you need Goodreads’ own book pages, ratings, or reviews, use a permitted page-level workflow; if you only need general book metadata, consider a documented alternative such as Hardcover’s GraphQL API.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "competitor",
+     "customer": 2,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-ccde87226415",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "There are three real routes around that.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-e36940417054",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "If you specifically need Goodreads’ own ratings, reviews, and book pages, a scraper is the only way in now, either Apify’s Goodreads Scraper, which pulled 45 books and 33,656 reviews in one mystery-genre run , or Octoparse’s own free Goodreads templates (below), which need no code and no scraping knowledge.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "competitor",
+     "customer": 2,
+     "competitor": 3,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-b8bd6ffeaae6",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "If you just need book metadata and don’t care whether it’s Goodreads-sourced, developer Emma Goto recommends Hardcover’s free GraphQL API as a well-documented alternative, built on Hardcover’s own catalog rather than Goodreads’ data.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-cdcb141c70db",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "This guide focuses on the first route: getting Goodreads’ actual book reviews and ratings, plus book list data, without code, using Octoparse, including a real template test run further down.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 2,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-52472bce24ea",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Goodreads shows the very details of every single book on its page.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-73e54c7dcc00",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Along with fundamental information like the book’s title, subtitle, genres, author, and language, it also offers more specific details like the book’s first publication information, literary awards it has won, its format, and its ISBN.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-08754cf91223",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "We can also check the rating, number of ratings, reviews, and number of reviews on the book page.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 2,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-5820488e6ece",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "All of these types of data are available for data extraction on Goodreads.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-92ca894a9095",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Understand the Market",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-97861dda58e9",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Develop an Insight into the Audience",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-5b61ea87d82e",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Find the Next Best-selling",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-d2d51f8b05c4",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Step 1: Create a Goodreads scraper",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-08b71f8dd0a9",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Step 2: Select the wanted data",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-c9a4719a1800",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Step 3: Create and modify the workflow",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-ded49776ed79",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Step 4: Run the task and export data",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-6a85bcf1a287",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: FAQs About Scraping Goodreads",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-0af94291362e",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: Does Goodreads still have a public API in 2026?",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-22ed11b41389",
+    "url": "https://www.octoparse.com/blog/how-to-scrape-goodreads-for-book-data",
+    "domain": "www.octoparse.com",
+    "title": "Octoparse",
+    "snippet": "Octoparse lists this capability: What are the best Goodreads API alternatives?",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:46",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 3,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-5f3099be6f9d",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "Extract structured data from any website.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-d2be47411a59",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "See pricing, assortment and MAP across your market.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-0e40cafa1396",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "That second number jumped from 29% the prior year.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-f7814cdf8bae",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "For consumers, reviews are a trust signal.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 2,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-8adf97725033",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "For ecommerce brands and retailers, they are a data source.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-c56fe0433c45",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "Customer review scraping is the automated process of collecting review content from ecommerce platforms, marketplaces, and third-party review sites, then structuring that data for analysis.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 2,
+     "competitor": 3,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-7184413cb1d6",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "When done at scale, review data feeds product development, competitive intelligence, reputation monitoring, and digital shelf analytics workflows across the organization.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-202c99e72eb5",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "This guide explains why businesses scrape customer reviews, the specific use cases that review data supports, where brands collect that data, and what it takes to do it reliably.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 4,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-d5ea0ba1b84f",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "Reviews shape buying decisions and double as a rich data source.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 2,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-f6c61c195c27",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "With 97% of consumers reading reviews before choosing a business, customer review scraping structures that public feedback so it can feed product development, competitive intelligence, and digital shelf workflows.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.65,
+    "voice": {
+     "voice": "customer",
+     "customer": 3,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-451e679e48a8",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "Reviews are valuable because they combine qualitative feedback in the customer's own words with quantitative signals like star ratings and verified-purchase flags.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "customer",
+     "customer": 3,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-6520ce56ca35",
+    "url": "https://www.import.io/post/why-do-businesses-scrape-customer-reviews",
+    "domain": "www.import.io",
+    "title": "import.io",
+    "snippet": "They are unsolicited and public, so teams can analyze sentiment across their own products, competitors, and the whole category over time.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-e0d132ab65a2",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "Extract a book title, price in GBP, and stock status as JSON, then run the example in the playground.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-9a74770cbb0c",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "Set WEBSCRAPE_API_KEY to your API key and run this request.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-dd623a8620cb",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "\"user_prompt\": \"Extract title (the book title), price (a number in GBP), and in_stock (a boolean).",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-b4dd8b83f581",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "SmartScraper returned these fields for A Light in the Attic.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-292e76f8ff2f",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "A sandbox intended for scraping practice — the friendliest place to try the API end to end before you point it at a production site.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 2,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-0ee1c1996e82",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "A fast request carrying a real browser's fingerprint handles most pages.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-6889814f1ca8",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "When a site needs a full browser, turn on stealth mode and the request runs through a hardened stealth browser instead.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 1,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-f59295e38772",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "The cleaned page is extracted into data matching your fields; pass an output_schema and the result is validated against it, with one repair pass on a miss.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-a0f3b8f1d8a9",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "Proxies, browser time, and extraction all come out of one credit balance, and a failed fetch costs nothing.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-e91de14e730e",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "Once an extraction works, pin it: subsequent runs replay reverse-engineered selectors with no AI step in the loop.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-763a6f9bc4ae",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "A page returns a 200 with an empty shell: that can look like success to the fast tier, so force the browser tier for that request if it recurs.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-8cb04ba2dea7",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "A field comes back wrong after a redesign: re-run live extraction, or re-pin the Blueprint.",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": true,
+    "confidence": 0.7,
+    "voice": {
+     "voice": "unclear",
+     "customer": 0,
+     "competitor": 0,
+     "vendor": 0
+    }
+   },
+   {
+    "id": "ev-35d77e8e27df",
+    "url": "https://webscrape.ai/scrapers/books-to-scrape",
+    "domain": "webscrape.ai",
+    "title": "Webscrape AI",
+    "snippet": "Webscrape AI lists this capability: API Reference",
+    "tier": "web",
+    "retrieved_at": "2026-12-11T01:36:47",
+    "verified": false,
+    "confidence": 0.55,
+    "voice": {
+     "voice": "competitor",
+     "customer": 0,
+     "competitor": 1,
+     "vendor": 0
+    }
+   }
+  ],
+  "noise": {
+   "count": 0,
+   "share": 0.0
+  },
+  "limitations": [
+   "embeddings are lexical (lexical): sentence-transformers backend unusable (ModuleNotFoundError: No module named 'sentence_transformers'); using scikit-learn TF-IDF. Paraphrases are only matched when they share words.",
+   "17 of 67 evidence item(s) could not be verified at the source"
+  ]
+ },
+ "plan": {
+  "status": "computed",
+  "objective": "maximise the weighted value of the fixes chosen: defect severity and how many visitors meet it, minus the effort they take and the risk of breaking something else",
+  "constraints": {
+   "budget_hours": 40.0,
+   "budget_cost": null,
+   "must_fix_serious_defects": [],
+   "one_fix_per_finding": true,
+   "dependencies_respected": true
+  },
+  "assumptions": [
+   "effort is an estimate from severity and page count (high: 8.0h, medium: 4.0h, low: 2.0h), not a measured build time",
+   "impact is an expected gain on a 0..1 scale, derived from severity and how many pages are affected",
+   "market segments only add weight to a fix when the segment's own vocabulary appears in the defect text"
+  ],
+  "method": {
+   "solver": "branch_and_bound",
+   "proven_optimal": true,
+   "bound": 0.4969,
+   "nodes_explored": 7,
+   "ortools_available": true
+  },
+  "totals": {
+   "selected": 3,
+   "value": 0.4969,
+   "impact": 1.14,
+   "hours": 9.8,
+   "risk": 0.2842,
+   "feasible": true
+  },
+  "selected": [
+   {
+    "finding_id": "issue_a2b032538f",
+    "code": "poor_404",
+    "title": "poor_404",
+    "severity": "low",
+    "pages": 1,
+    "effort_hours": 2.0,
+    "impact": 0.25,
+    "risk": 0.2,
+    "value": 0.1125,
+    "value_per_hour": 0.056,
+    "dependencies": [],
+    "segments": [],
+    "reason": "closes a low defect on 1 page(s); 0.056 value per hour at the current weights",
+    "order": 1
+   },
+   {
+    "finding_id": "issue_b30a2a291e",
+    "code": "heading_skip",
+    "title": "heading_skip",
+    "severity": "low",
+    "pages": 1,
+    "effort_hours": 2.0,
+    "impact": 0.25,
+    "risk": 0.2,
+    "value": 0.1125,
+    "value_per_hour": 0.056,
+    "dependencies": [],
+    "segments": [],
+    "reason": "closes a low defect on 1 page(s); 0.056 value per hour at the current weights",
+    "order": 2
+   },
+   {
+    "finding_id": "issue_225b1fca0d",
+    "code": "mixed_content",
+    "title": "mixed_content",
+    "severity": "medium",
+    "pages": 4,
+    "effort_hours": 5.8,
+    "impact": 0.64,
+    "risk": 0.35,
+    "value": 0.2719,
+    "value_per_hour": 0.047,
+    "dependencies": [],
+    "segments": [],
+    "reason": "closes a medium defect on 4 page(s); 0.047 value per hour at the current weights",
+    "order": 3
+   }
+  ],
+  "left_out": [],
+  "uncovered_mandatory": [],
+  "market_effect": {
+   "terms_used": 0,
+   "findings_touched": 0,
+   "changed_selection": false,
+   "changed_order": false,
+   "reason": "no customer segments could be derived from the market evidence, so the market layer added no weight to any fix"
+  },
+  "alternatives": [
+   {
+    "label": "up to 0h",
+    "hours": 0,
+    "impact": 0,
+    "risk": 0.0,
+    "items": 0,
+    "selected": []
+   },
+   {
+    "label": "up to 2h",
+    "hours": 2.0,
+    "impact": 0.25,
+    "risk": 0.2,
+    "items": 1,
+    "selected": [
+     "issue_a2b032538f"
+    ]
+   },
+   {
+    "label": "up to 5.8h",
+    "hours": 5.8,
+    "impact": 0.64,
+    "risk": 0.35,
+    "items": 1,
+    "selected": [
+     "issue_225b1fca0d"
+    ]
+   },
+   {
+    "label": "up to 10h",
+    "hours": 9.8,
+    "impact": 1.14,
+    "risk": 0.284,
+    "items": 3,
+    "selected": [
+     "issue_225b1fca0d",
+     "issue_a2b032538f",
+     "issue_b30a2a291e"
+    ]
+   }
+  ],
+  "sensitivity": {
+   "summary": "3 item(s) in the baseline plan; 3 robust; 0/16 sweeps changed the plan",
+   "robust": [
+    "issue_225b1fca0d",
+    "issue_a2b032538f",
+    "issue_b30a2a291e"
+   ],
+   "fragile": [],
+   "flips": [],
+   "frequency": {
+    "issue_225b1fca0d": 1.0,
+    "issue_a2b032538f": 1.0,
+    "issue_b30a2a291e": 1.0
+   }
+  },
+  "budget_levels": [
+   0.0,
+   2.0,
+   5.8,
+   10.0,
+   20.0,
+   30.0,
+   40.0
+  ],
+  "narrative": [
+   "Plan (fix_plan): 3 improvement(s), 9.8h of 40h\n1. mixed_content - 5.8h, impact 0.64 (fixes issue_225b1fca0d)\n2. poor_404 - 2h, impact 0.25 (fixes issue_a2b032538f)\n3. heading_skip - 2h, impact 0.25 (fixes issue_b30a2a291e)",
+   "Alternatives (non-dominated):\n- up to 0h: 0h, impact 0.00, risk 0.00, 0 item(s)\n- up to 2h: 2h, impact 0.25, risk 0.20, 1 item(s)\n- up to 5.8h: 5.8h, impact 0.64, risk 0.35, 1 item(s)\n- up to 10h: 9.8h, impact 1.14, risk 0.28, 3 item(s)",
+   "Sensitivity: 3 item(s) in the baseline plan; 3 robust; 0/16 sweeps changed the plan\n  Stable under every weight tested: issue_225b1fca0d, issue_a2b032538f, issue_b30a2a291e"
+  ],
+  "notes": [],
+  "limitations": [
+   "the plan optimises what the run measured; a defect nobody triggered is not in it"
+  ]
+ },
+ "next_actions": {
+  "status": "computed",
+  "policy": {
+   "kind": "scoring rule",
+   "trained": false,
+   "inputs": [
+    "reachable unvisited pages",
+    "hops from the entry",
+    "defect evidence per page",
+    "sightings per defect",
+    "remaining budget"
+   ],
+   "cost_model": {
+    "explore_minutes": 0.6,
+    "verify_minutes": 1.2
+   }
+  },
+  "decisions": [
+   {
+    "step": 1,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 4,
+    "verified": false
+   },
+   {
+    "step": 2,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 3,
+    "verified": false
+   },
+   {
+    "step": 3,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books_1/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 2,
+    "verified": false
+   },
+   {
+    "step": 4,
+    "action": "verify",
+    "target": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+    "score": 0.5,
+    "factors": {
+     "risk": 1.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 1,
+    "verified": false
+   }
+  ],
+  "budget_left_minutes": 5.2,
+  "limitations": [
+   "the ranking is a heuristic: it explains itself, but it was not learned from outcomes"
+  ]
+ },
+ "replay": {
+  "status": "computed",
+  "agreement": 0.059,
+  "pairs": 17,
+  "matched": 1,
+  "limitations": [
+   "the replay sees the pages the run visited, not the controls it clicked, so agreement is a coarse check of the ranking, not a proof that the policy would have found more"
+  ]
+ },
+ "evaluation": {
+  "status": "computed",
+  "generated_at": "2026-12-11T01:36:48Z",
+  "fingerprint": "dc087a30def74012",
+  "target_url": "https://books.toscrape.com/",
+  "inputs": {
+   "pages": 4,
+   "findings": 3,
+   "steps": 18,
+   "segments": 1,
+   "budget_hours": 8.0
+  },
+  "ground_truth": {
+   "available": false,
+   "source": "",
+   "reason": "no ground truth exists for a live third-party site: nobody declared which defects it has",
+   "total": 0,
+   "matched": [],
+   "missing": []
+  },
+  "configurations": [
+   {
+    "name": "detector_only",
+    "description": "the run's findings ordered by severity, no graph reasoning and no market evidence",
+    "metrics": {
+     "defects_found": 3,
+     "codes": 3,
+     "pages_inspected": 4,
+     "steps": 18,
+     "ground_truth_covered": 0,
+     "ground_truth_total": 0,
+     "recall": null,
+     "first_hit_page_index": null
+    },
+    "plan": {
+     "order": [
+      "mixed_content",
+      "poor_404",
+      "heading_skip"
+     ],
+     "hours": 8.0,
+     "precision_at_5": null
+    }
+   },
+   {
+    "name": "graph_guided",
+    "description": "the same findings, ranked and planned with the behaviour graph and an exact budgeted solver",
+    "metrics": {
+     "defects_found": 3,
+     "codes": 3,
+     "pages_inspected": 4,
+     "steps": 18,
+     "ground_truth_covered": 0,
+     "ground_truth_total": 0,
+     "recall": null,
+     "first_hit_page_index": null,
+     "pages_ranked_by_graph": 5
+    },
+    "plan": {
+     "order": [
+      "poor_404",
+      "mixed_content"
+     ],
+     "hours": 7.8,
+     "precision_at_5": null,
+     "value": 0.3064
+    }
+   },
+   {
+    "name": "full_market",
+    "description": "graph-guided plan where market segments add weight to the fixes their vocabulary touches",
+    "metrics": {
+     "defects_found": 3,
+     "codes": 3,
+     "pages_inspected": 4,
+     "steps": 18,
+     "ground_truth_covered": 0,
+     "ground_truth_total": 0,
+     "recall": null,
+     "first_hit_page_index": null,
+     "segments_used": 1
+    },
+    "plan": {
+     "order": [
+      "poor_404",
+      "mixed_content"
+     ],
+     "hours": 7.8,
+     "precision_at_5": null,
+     "value": 0.3064,
+     "market_effect": {
+      "terms_used": 3,
+      "findings_touched": 0,
+      "changed_selection": false,
+      "changed_order": false,
+      "reason": "the customer words in the evidence do not appear in any defect the run found, so the market layer added no weight to any fix"
+     }
+    }
+   }
+  ],
+  "ablation": [
+   {
+    "from": "detector_only",
+    "to": "graph_guided",
+    "delta_precision_at_5": null,
+    "delta_value": null,
+    "delta_hours": -0.2
+   },
+   {
+    "from": "graph_guided",
+    "to": "full_market",
+    "delta_precision_at_5": null,
+    "delta_value": 0.0,
+    "delta_hours": 0.0
+   }
+  ],
+  "market_effect": {
+   "terms_used": 3,
+   "findings_touched": 0,
+   "changed_selection": false,
+   "changed_order": false,
+   "reason": "the customer words in the evidence do not appear in any defect the run found, so the market layer added no weight to any fix"
+  },
+  "next_actions": [
+   {
+    "step": 1,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books/self-help_41/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 4,
+    "verified": false
+   },
+   {
+    "step": 2,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books/travel_2/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 3,
+    "verified": false
+   },
+   {
+    "step": 3,
+    "action": "verify",
+    "target": "https://books.toscrape.com/catalogue/category/books_1/index.html",
+    "score": 2.0,
+    "factors": {
+     "risk": 4.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 2,
+    "verified": false
+   },
+   {
+    "step": 4,
+    "action": "verify",
+    "target": "https://books.toscrape.com/__ugentix_page_that_does_not_exist__",
+    "score": 0.5,
+    "factors": {
+     "risk": 1.0,
+     "sightings": 1
+    },
+    "reason": "only 1 sighting of a defect here; a second look confirms or clears it",
+    "cost_minutes": 1.2,
+    "considered": 1,
+    "verified": false
+   }
+  ],
+  "reproducible": "deterministic: the same run (fingerprint dc087a30def74012) always produces these numbers",
+  "limitations": [
+   "detection is shared by all three configurations (it happens in the browser), so this compares prioritisation, planning and market weighting, not detector accuracy",
+   "no ground truth for this target, so recall is reported as not available rather than guessed",
+   "no LLM was used in these numbers; with a model configured the analysis text would differ, the rankings would not"
+  ]
+ },
+ "provenance": {
+  "verified": [
+   "3 distinct finding(s) from 4 page(s) the browser actually loaded",
+   "graph built from 18 recorded step(s): 29 nodes",
+   "1 page(s) hold the site together",
+   "plan solved exactly: 3 fix(es) inside 40 hours",
+   "67 market evidence item(s) embedded and retrieved"
+  ],
+  "inferred": [
+   "customer segments and ICP hypotheses: clusters of retrieved text, not interviews",
+   "positioning wording: derived from segment vocabulary, not tested with customers"
+  ],
+  "missing": [
+   "neural embeddings: sentence-transformers is not installed, so retrieval is lexical",
+   "effort and impact in the plan are estimates from severity and page count, not measured build time",
+   "detection accuracy: no ground truth for this site, so recall is not reported"
+  ],
+  "backends": {
+   "graph": {
+    "library": "networkx",
+    "version": "3.4.2",
+    "pagerank": "power iteration in plain Python (no SciPy needed)",
+    "source": "run steps, pages and findings"
+   },
+   "embeddings": {
+    "backend": "lexical",
+    "model": "tf-idf (1-2 grams, sublinear tf) via scikit-learn",
+    "dimension": 1376,
+    "neural": false,
+    "clustering": "hdbscan",
+    "items": 67
+   },
+   "solver": {
+    "solver": "branch_and_bound",
+    "proven_optimal": true,
+    "bound": 0.4969,
+    "nodes_explored": 7,
+    "ortools_available": true
+   }
+  }
+ },
+ "report_id": "report_sim_21c71aa28e",
+ "simulation_id": "sim_21c71aa28e",
+ "application_name": "Books to Scrape",
+ "findings_source": "stored",
+ "market_request": {
+  "status": "partial",
+  "sources_read": 5,
+  "queries": [
+   "books to scrape customers reviews needs pricing"
+  ],
+  "notes": []
+ },
+ "_fixture_note": "Variant of intelligence_market.json with the customer segments removed, so the guard also renders the 'no customer group' branch. Only the segment, voice and market_effect fields were changed; everything else is the recorded response."
+}

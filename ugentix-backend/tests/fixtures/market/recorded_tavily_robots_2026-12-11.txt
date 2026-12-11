@@ -1,0 +1,21 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /enterprise/thank-you
+Disallow: /legal/
+
+User-Agent: ChatGPT-User
+User-Agent: PerplexityBot
+User-Agent: ClaudeBot
+User-Agent: Applebot-Extended
+Allow: /
+Disallow: /legal/
+
+User-Agent: GPTBot
+User-Agent: Google-Extended
+User-Agent: anthropic-ai
+User-Agent: CCBot
+Allow: /
+Disallow: /legal/
+
+Sitemap: https://tavily.com/sitemap.xml

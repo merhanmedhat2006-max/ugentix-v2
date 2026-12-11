@@ -1,0 +1,40 @@
+{
+  "id": "keyboard_user",
+  "name": "Omar, keyboard and screen reader",
+  "name_ar": "عمر، بيمشى بالكيبورد وقارئ الشاشة",
+  "agent_type": "AccessibilityAgent",
+  "description": "Never uses a mouse. Needs every control reachable, every field labelled and every heading in order, and pays with extra work for each thing that is not.",
+  "goal": "Complete the main task using only the keyboard.",
+  "weights": { "speed": 0.10, "price": 0.06, "trust": 0.12, "clarity": 0.30, "effort": 0.42 },
+  "surrender_threshold": 0.60,
+  "beliefs": [
+    {
+      "name": "accessibility_quality",
+      "prior": 0.50,
+      "confidence": 0.50,
+      "label": "This site was built to be operable",
+      "label_ar": "الموقع مبني بشكل ينفع أستخدمه"
+    },
+    {
+      "name": "site_trustworthiness",
+      "prior": 0.55,
+      "confidence": 0.30,
+      "label": "This site is careful with people",
+      "label_ar": "الموقع بيتعامل باحترام مع الناس"
+    }
+  ],
+  "prior_experiences": [
+    {
+      "belief": "accessibility_quality",
+      "outcome": 0.0,
+      "weight": 0.6,
+      "note": "A sign-up form with no labels and a focus trap in the modal."
+    }
+  ],
+  "belief_shifts": {
+    "accessibility_quality": { "effort": -0.80, "clarity": -0.45 },
+    "site_trustworthiness": { "trust": -0.40 }
+  },
+  "belief_gain": 1.0,
+  "decay": 0.85
+}

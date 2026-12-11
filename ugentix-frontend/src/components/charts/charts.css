@@ -1,0 +1,32 @@
+.chart { margin: 0; display: grid; gap: var(--space-3); }
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.hbars__row { display: grid; grid-template-columns: minmax(80px, 150px) 1fr 3.5rem; gap: var(--space-3); align-items: center; font-size: var(--text-sm, 0.9rem); }
+.hbars__label { overflow-wrap: anywhere; text-transform: capitalize; }
+.hbars__track { height: 14px; background: var(--color-soft-blue); border-radius: 999px; overflow: hidden; }
+.hbars__bar { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+.hbars__value { text-align: end; font-weight: 600; }
+.stack { display: flex; height: 22px; border-radius: 999px; overflow: hidden; background: var(--color-soft-blue); }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: 0.9rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-inline-end: 6px; vertical-align: -1px; }
+.svg-chart { width: 100%; height: auto; display: block; }
+.svg-chart__tick { font-size: 11px; fill: var(--color-text-secondary); }
+.chart__axis { margin: 0; font-size: 0.85rem; text-align: center; }
+.chart-data summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; padding: var(--space-1) 0; }
+.chart-data summary:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; border-radius: 6px; }
+.chart-data .table-wrap { margin-top: var(--space-2); }
+
+.an-grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .an-grid--2 { grid-template-columns: repeat(2, 1fr); } }
+.an-range { display: grid; gap: var(--space-3); grid-template-columns: 1fr; align-items: end; }
+@media (min-width: 640px) { .an-range { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .an-range { grid-template-columns: 1fr 1fr auto; } }
+.an-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 480px) { .hbars__row { grid-template-columns: 1fr 3rem; } .hbars__track { grid-column: 1 / -1; grid-row: 2; } }
+
+@media print {
+  .sidebar, .app-topbar, .skip-link, .no-print, .ux-tabs { display: none !important; }
+  .app-layout, .app-layout__body, .app-layout__main { display: block !important; padding: 0 !important; margin: 0 !important; background: var(--color-white) !important; }
+  .app-layout__main { overflow: visible !important; height: auto !important; }
+  .ux-card { break-inside: avoid; box-shadow: none !important; }
+  body { background: var(--color-white) !important; }
+}

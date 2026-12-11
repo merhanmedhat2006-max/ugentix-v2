@@ -1,0 +1,13 @@
+# Optional: a local PostgreSQL (the proposed database). Then set in .env:
+# DATABASE_URL=postgresql+psycopg2://ugentix:ugentix@localhost:5432/ugentix
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ugentix
+      POSTGRES_PASSWORD: ugentix
+      POSTGRES_DB: ugentix
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes:
+  pgdata:

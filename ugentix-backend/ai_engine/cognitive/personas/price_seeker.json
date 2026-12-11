@@ -1,0 +1,48 @@
+{
+  "id": "price_seeker",
+  "name": "Salma, the urgent price hunter",
+  "name_ar": "سلمى، مستعجلة وبتدور على السعر",
+  "agent_type": "GoalOrientedAgent",
+  "description": "Arrives with one question: how much is this and can I see it now. Scans for a number, leaves fast when the money is hidden behind a sign-up or a 'contact sales' form.",
+  "goal": "Find the price of the main plan without filling a form.",
+  "weights": { "speed": 0.22, "price": 0.46, "trust": 0.06, "clarity": 0.16, "effort": 0.10 },
+  "surrender_threshold": 0.60,
+  "beliefs": [
+    {
+      "name": "price_transparency",
+      "prior": 0.60,
+      "confidence": 0.45,
+      "label": "This site shows its prices",
+      "label_ar": "الموقع بيوضح أسعاره"
+    },
+    {
+      "name": "task_speed",
+      "prior": 0.58,
+      "confidence": 0.35,
+      "label": "This flow will be quick",
+      "label_ar": "الخطوات هتكون سريعة"
+    },
+    {
+      "name": "interface_clarity",
+      "prior": 0.62,
+      "confidence": 0.30,
+      "label": "I can see where to go next",
+      "label_ar": "الواجهة واضحة"
+    }
+  ],
+  "prior_experiences": [
+    {
+      "belief": "price_transparency",
+      "outcome": 0.0,
+      "weight": 0.9,
+      "note": "A shop last week hid its prices behind a sign-up wall."
+    }
+  ],
+  "belief_shifts": {
+    "price_transparency": { "price": -0.90, "trust": 0.15 },
+    "task_speed": { "speed": -0.60 },
+    "interface_clarity": { "clarity": -0.40 }
+  },
+  "belief_gain": 1.0,
+  "decay": 0.70
+}

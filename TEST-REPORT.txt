@@ -1,0 +1,13 @@
+UGENTIX full repo - test run
+Run on: 2026-12-11, Python 3.10, Linux
+Command: cd ugentix-backend && python -m pytest -q
+
+RESULT: 448 passed, 11 skipped, 20 warnings in 52.38s
+
+The 11 skipped (optional dependencies not installed in this environment):
+  5 x tests/test_engine.py        - Playwright Chromium not installed
+  3 x tests/test_llm.py           - Playwright Chromium not installed / needs fastapi + Chromium
+  1 x tests/test_real_engine_api.py - needs fastapi + Playwright Chromium
+  2 x tests/test_semantic_*.py    - sentence-transformers is not installed
+
+Installed here to make the rest run: networkx, ortools (their 45 tests pass).

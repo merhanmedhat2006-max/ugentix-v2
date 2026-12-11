@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ugentix.local/schemas/persona.schema.json",
+  "title": "UGENTIX cognitive persona",
+  "description": "One virtual user as data: feature weights, a surrender threshold, beliefs with confidence, prior experience and the belief-to-weight shift table. Validated at load time by ai_engine/cognitive/persona.py (same rules, no dependencies).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "weights", "beliefs"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,39}$",
+      "description": "Must match the file name without .json."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "name_ar": { "type": "string", "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 400 },
+    "goal": { "type": "string", "maxLength": 200, "description": "What this persona is trying to do on the site." },
+    "agent_type": {
+      "type": "string",
+      "enum": ["ExplorerAgent", "GoalOrientedAgent", "FrustratedAgent", "AccessibilityAgent"],
+      "description": "Optional link to the agent type that already exists in the engine."
+    },
+    "weights": {
+      "type": "object",
+      "description": "How much each feature matters. Relative: they are normalized to sum to 1 on load.",
+      "additionalProperties": false,
+      "required": ["speed", "price", "trust", "clarity", "effort"],
+      "properties": {
+        "speed": { "$ref": "#/$defs/weight" },
+        "price": { "$ref": "#/$defs/weight" },
+        "trust": { "$ref": "#/$defs/weight" },
+        "clarity": { "$ref": "#/$defs/weight" },
+        "effort": { "$ref": "#/$defs/weight" }
+      }
+    },
+    "surrender_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.35,
+      "description": "The persona leaves the flow when the best available option scores below this utility."
+    },
+    "beliefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/belief" }
+    },
+    "prior_experiences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/experience" }
+    },
+    "belief_shifts": {
+      "type": "object",
+      "description": "Per belief, how it moves the feature weights: shift = (2p - 1) * delta. Positive delta = more weight when the belief is high; negative delta = more weight when the belief falls.",
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "enum": ["speed", "price", "trust", "clarity", "effort"] },
+        "additionalProperties": { "type": "number", "minimum": -3, "maximum": 3 }
+      }
+    },
+    "belief_gain": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 5,
+      "default": 1.0,
+      "description": "Gain on the belief-driven weight shift. 1.0 = as specified; 0 = ablation (beliefs never change attention)."
+    },
+    "decay": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "default": 0.75,
+      "description": "Per-step forgetting factor for belief evidence. 1.0 = never forget (ablation)."
+    }
+  },
+  "$defs": {
+    "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+    "belief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "prior", "confidence"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+        "prior": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "confidence": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "label": { "type": "string", "maxLength": 120 },
+        "label_ar": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["belief", "outcome"],
+      "properties": {
+        "belief": { "type": "string", "description": "Must name a belief of the same persona." },
+        "outcome": { "type": "number", "minimum": 0, "maximum": 1, "description": "1 = the belief held, 0 = it did not." },
+        "weight": { "type": "number", "minimum": 0, "maximum": 5, "default": 1.0 },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "fixture": {
+    "kind": "recorded",
+    "provider": "tavily",
+    "method": "POST",
+    "url": "https://api.tavily.com/search",
+    "captured_at": "2026-12-11T00:47Z",
+    "note": "verbatim body returned when no API key was sent",
+    "content_type": "application/json"
+  },
+  "status": 401,
+  "body": {
+    "detail": {
+      "error": "Unauthorized: missing or invalid API key."
+    }
+  }
+}

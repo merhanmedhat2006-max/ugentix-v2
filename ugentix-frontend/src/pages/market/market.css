@@ -1,0 +1,50 @@
+/* Market research screen: the rendered report, the provider note, and the plan list on the report page. */
+.market-report {
+  display: grid;
+  gap: 2px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.market-report h3 {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+  color: var(--color-navy, #0b1d57);
+}
+.market-report p {
+  margin: 0;
+}
+.market-report__item {
+  position: relative;
+  padding-inline-start: 14px;
+}
+.market-report__item::before {
+  content: '•';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-coral, #fe7370);
+}
+.market-capabilities {
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  background: var(--color-sky-soft, #f2f7fd);
+  border-radius: var(--radius-md, 12px);
+  padding: var(--space-3, 12px);
+  margin: 0 0 var(--space-3, 12px);
+  overflow-x: auto;
+}
+.plan-list li {
+  padding: var(--space-2, 8px) 0;
+  border-bottom: 1px solid var(--color-border, #e6eaf2);
+}
+.plan-list li:last-child {
+  border-bottom: 0;
+}
+.live-agent__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  margin-bottom: var(--space-2, 8px);
+}

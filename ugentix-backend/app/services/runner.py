@@ -1,0 +1,185 @@
+"""Runs simulations in background threads and stores everything the engine reports.
+
+Single-process design: fine for development and a small deployment. For several workers or heavy load, move this
+to a task queue (Celery/RQ/arq); the `SimulationEngine` interface stays the same.
+"""
+import logging
+import threading
+
+from sqlalchemy import select
+from sqlalchemy.orm.attributes import flag_modified
+
+from ..database import SessionLocal
+from ..engine import get_engine
+from ..models import Issue, Notification, Simulation, User, new_id
+from ..timeutil import iso, utcnow
+
+log = logging.getLogger("ugentix.runner")
+_STOP_FLAGS: dict[str, threading.Event] = {}
+_LOCK = threading.Lock()
+
+
+class DbSink:
+    """EventSink that persists engine events on the simulation row (and issue rows)."""
+
+    def __init__(self, db, sim: Simulation):
+        self.db, self.sim = db, sim
+        self.status = dict(sim.agent_run_status or {})
+        self.actions: list[dict] = []
+        self.steps: list[dict] = []
+        self.metrics: list[dict] = []
+        self.feedback_items: list[dict] = []
+        self.journey_id = f"journey_{sim.simulation_id}"
+
+    def _flush(self) -> None:
+        s = self.sim
+        s.agent_run_status, s.actions, s.journey_steps = dict(self.status), list(self.actions), list(self.steps)
+        s.performance_metrics, s.agent_feedback = list(self.metrics), list(self.feedback_items)
+        for key in ("agent_run_status", "actions", "journey_steps", "performance_metrics", "agent_feedback"):
+            flag_modified(s, key)
+        self.db.commit()
+
+    def agent_status(self, agent_id: str, status: str) -> None:
+        self.status[agent_id] = status
+        self._flush()
+
+    def action(self, agent_id, action_type, description, page_url, result, error_info=None) -> None:
+        ts = iso(utcnow())
+        action = {"action_id": new_id("action"), "agent_id": agent_id, "action_type": action_type,
+                  "page_url": page_url, "timestamp": ts, "action_result": result}
+        if error_info:
+            action["error_info"] = error_info
+        self.actions.append(action)
+        self.steps.append({"step_id": new_id("step"), "journey_id": self.journey_id, "agent_id": agent_id,
+                           "action": description, "action_kind": action_type, "page_url": page_url, "timestamp": ts,
+                           "status": "completed" if result == "success" else "failed"})
+        self._flush()
+
+    def issue(self, issue_type, description, severity, page_url, related_agent, code="", params=None) -> str:
+        row = Issue(user_id=self.sim.user_id, application_id=self.sim.application_id, simulation_id=self.sim.simulation_id,
+                    issue_type=issue_type, description=description, severity=severity, page_url=page_url,
+                    related_agent=related_agent, code=code or "", params=dict(params or {}), detected_at=utcnow())
+        self.db.add(row)
+        self.sim.issue_count = (self.sim.issue_count or 0) + 1
+        self.db.flush()
+        return row.issue_id
+
+    def metric(self, metric_name, metric_value, unit) -> None:
+        self.metrics.append({"metric_id": new_id("metric"), "metric_name": metric_name, "metric_value": metric_value,
+                             "unit": unit, "timestamp": iso(utcnow())})
+        self._flush()
+
+    def report(self, summary: dict) -> None:
+        """Stores the report summary. The step events go to their own column instead of bloating the summary."""
+        summary = dict(summary)
+        events = summary.pop("agent_events", None)
+        if events is not None:
+            self.sim.agent_events = list(events)
+            flag_modified(self.sim, "agent_events")
+        comparison = summary.get("persona_comparison")
+        if comparison:
+            self.sim.persona_comparison = dict(comparison)
+            flag_modified(self.sim, "persona_comparison")
+        self.sim.report_summary = summary
+        flag_modified(self.sim, "report_summary")
+        self.db.commit()
+
+    def issue_attribution(self, issue_id: str, agents: list[str]) -> None:
+        """Another agent hit an issue that is already reported: add its name to the issue instead of a new row."""
+        row = self.db.get(Issue, issue_id)
+        if row is None:
+            return
+        row.related_agents = list(agents)
+        flag_modified(row, "related_agents")
+        self.db.commit()
+
+    def feedback(self, agent_id, feedback_type, description, related_issue_ids=None, recommendation=None) -> None:
+        item = {"feedback_id": new_id("fb"), "agent_id": agent_id, "feedback_type": feedback_type,
+                "feedback_description": description, "timestamp": iso(utcnow()),
+                "related_issue_ids": related_issue_ids or [],
+                # no demo engine exists; kept for the API shape and always false
+                "is_demo": False}
+        if recommendation:
+            item["recommendation"] = recommendation
+        self.feedback_items.append(item)
+        self._flush()
+
+
+def start_simulation(simulation_id: str) -> None:
+    with _LOCK:
+        _STOP_FLAGS[simulation_id] = threading.Event()
+    threading.Thread(target=_run, args=(simulation_id,), name=f"sim-{simulation_id}", daemon=True).start()
+
+
+def request_stop(simulation_id: str) -> bool:
+    """True when a running simulation was signalled to stop."""
+    with _LOCK:
+        flag = _STOP_FLAGS.get(simulation_id)
+    if flag is None:
+        return False
+    flag.set()
+    return True
+
+
+def _run(simulation_id: str) -> None:
+    db = SessionLocal()
+    try:
+        sim = db.get(Simulation, simulation_id)
+        if sim is None:
+            return
+        sim.simulation_status = "running"
+        db.commit()
+        config = {**sim.test_configuration, "test_id": sim.test_id}
+        stop = _STOP_FLAGS[simulation_id]
+        get_engine().run(config, DbSink(db, sim), stop.is_set)
+        _finish(db, sim, "failed" if stop.is_set() else "completed")
+    except Exception:
+        log.exception("Simulation %s crashed", simulation_id)
+        db.rollback()
+        sim = db.get(Simulation, simulation_id)
+        if sim is not None:
+            _finish(db, sim, "failed")
+    finally:
+        db.close()
+        with _LOCK:
+            _STOP_FLAGS.pop(simulation_id, None)
+
+
+def _finish(db, sim: Simulation, status: str) -> None:
+    """Closes the run, creates the report timestamp and the notifications the user asked for."""
+    now = utcnow()
+    sim.simulation_status, sim.ended_at, sim.report_generated_at = status, now, now
+    if status == "failed":  # stopped or crashed: anything still active did not finish
+        sim.agent_run_status = {k: ("finished" if v == "finished" else "stopped") for k, v in (sim.agent_run_status or {}).items()}
+        flag_modified(sim, "agent_run_status")
+    user = db.get(User, sim.user_id)
+    prefs = (user.notification_preferences if user else {}) or {}
+    from .data import report_id_for  # local import: avoids a cycle at module load
+    from ..models import Application
+    app = db.get(Application, sim.application_id)
+    name = app.application_name if app else "your application"
+
+    def notify(kind: str, pref: str, message: str, link: str) -> None:
+        if prefs.get(pref, True):
+            db.add(Notification(user_id=sim.user_id, notification_type=kind, message=message, link_to=link, created_at=now))
+
+    if status == "failed":
+        notify("simulation_failed", "simulation_failed", f"Simulation {sim.simulation_id} on {name} failed.", f"/simulations/{sim.simulation_id}")
+    else:
+        notify("simulation_completed", "simulation_completed", f"Simulation {sim.simulation_id} on {name} completed.", f"/simulations/{sim.simulation_id}")
+    notify("new_report_available", "new_report_available", f"Report {report_id_for(sim.simulation_id)} is available for {name}.", f"/reports/{report_id_for(sim.simulation_id)}")
+    for issue in db.scalars(select(Issue).where(Issue.simulation_id == sim.simulation_id)):
+        notify("new_issue_detected", "new_issue_detected", f"New issue {issue.issue_id} detected on {name}.", f"/issues/{issue.issue_id}")
+    db.commit()
+
+
+def recover_interrupted() -> int:
+    """Called at startup: runs that were queued/running when the server stopped cannot continue."""
+    db = SessionLocal()
+    try:
+        stale = list(db.scalars(select(Simulation).where(Simulation.simulation_status.in_(("queued", "running")))))
+        for sim in stale:
+            _finish(db, sim, "failed")
+        return len(stale)
+    finally:
+        db.close()

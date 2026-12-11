@@ -1,0 +1,33 @@
+{
+  "fixture": {
+    "kind": "recorded",
+    "provider": "brave",
+    "method": "GET",
+    "url": "https://api.search.brave.com/res/v1/web/search",
+    "captured_at": "2026-12-11T00:47Z",
+    "note": "verbatim body returned when the X-Subscription-Token header was absent",
+    "content_type": "application/json"
+  },
+  "status": 422,
+  "body": {
+    "error": {
+      "code": "VALIDATION",
+      "detail": "Unable to validate request parameter(s)",
+      "meta": {
+        "errors": [
+          {
+            "input": null,
+            "loc": [
+              "header",
+              "x-subscription-token"
+            ],
+            "msg": "Field required",
+            "type": "missing"
+          }
+        ]
+      },
+      "status": 422
+    },
+    "type": "ErrorResponse"
+  }
+}

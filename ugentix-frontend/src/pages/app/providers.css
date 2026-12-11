@@ -1,0 +1,13 @@
+/* Providers page: one definition list per provider, value column wide enough for a model id or an error. */
+.provider-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+.provider-facts dt { color: var(--color-text-secondary); }
+.provider-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* The one-sentence answer, before any numbers. */
+.provider-summary { margin: 0 0 var(--space-4); color: var(--color-navy); font-size: var(--text-md); }

@@ -1,0 +1,38 @@
+.stepper__summary { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.stepper { list-style: none; margin: 0; padding: 0 0 var(--space-2); display: flex; gap: var(--space-2); overflow-x: auto; }
+.stepper__item { flex: 1 0 auto; }
+.stepper__btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--touch-target); padding: 0 var(--space-3); background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-text-secondary); font: inherit; font-size: var(--text-xs); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.stepper__btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.stepper__num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--color-bg); color: var(--color-navy); font-size: var(--text-xs); }
+.stepper__item.is-done .stepper__num { background: var(--color-success-bg); }
+.stepper__item.is-current .stepper__btn { background: var(--color-sky); color: var(--color-navy); border-color: var(--color-navy); }
+.stepper__item.is-current .stepper__num { background: var(--color-navy); color: #fff; }
+@media (max-width: 899px) { .stepper__title { display: none; } .stepper__item.is-current .stepper__title { display: inline; } }
+
+.wizard-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-5); }
+.wizard-nav > div { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.choice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.choice { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); cursor: pointer; }
+.choice.is-selected { border-color: var(--color-navy); background: var(--color-sky); }
+.choice input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--color-coral); }
+.choice__title { font-weight: 700; color: var(--color-navy); }
+.choice__sub { font-size: var(--text-sm); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.goal-add { display: flex; gap: var(--space-2); align-items: flex-end; }
+.goal-add > :first-child { flex: 1; }
+.goal-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.goal-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.agent-pick { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 700px) { .agent-pick { grid-template-columns: 1fr 1fr; } }
+.agent-pick__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 2px solid var(--color-border); border-radius: var(--radius-lg); cursor: pointer; background: var(--color-white); }
+.agent-pick__item.is-selected { border-color: var(--color-navy); }
+.agent-pick__item input { width: 18px; height: 18px; accent-color: var(--color-coral); flex: none; }
+.agent-setting-card { border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-3); border: 1px solid var(--color-border); }
+.review-grid { display: grid; gap: var(--space-4); }
+.review-block h3 { font-size: var(--text-md); margin-bottom: var(--space-2); }
+.review-agents { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.review-agents li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.json-preview { margin: 0; padding: var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-x: auto; font-size: var(--text-xs); }
+
+/* The step heading receives focus when the step changes; a ring around a heading looks like a bug. */
+.wizard-title { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
+.wizard-title:focus, .wizard-title:focus-visible { outline: none; box-shadow: none; }

@@ -1,0 +1,22 @@
+# Backend dependencies. Every line installs from a wheel on CPython 3.12 for Windows, macOS and Linux.
+# Nothing here needs a compiler: avoid packages that only ship an sdist (the Rust-built ones are the usual trap).
+fastapi>=0.115,<1.0
+uvicorn>=0.30          # plain server. Do not use uvicorn[standard]: it pulls watchfiles and uvloop, which build
+                       # from source when no wheel matches (rustup-init on Windows). watchfiles is optional and only
+                       # needed for `uvicorn --reload`; install it yourself if you want hot reload in development.
+sqlalchemy>=2.0,<2.1
+pydantic>=2.7,<3
+PyJWT>=2.8
+psycopg2-binary>=2.9   # only needed when DATABASE_URL points to PostgreSQL
+networkx>=3.3          # product behaviour graph reasoning (pure Python, wheel on every platform)
+beautifulsoup4>=4.12   # better parsing of messy market pages; the market layer falls back to the stdlib parser
+playwright>=1.45       # the browser engine: a test drives a real browser or it does not run. After installing,
+                       # run `playwright install chromium` once to download the browser binary itself.
+pytest>=8.0
+httpx>=0.27            # required by FastAPI's TestClient
+
+# Optional extras. The app runs without them and says so on screen; each one upgrades a specific layer.
+#   scikit-learn>=1.5        better TF-IDF embeddings, and HDBSCAN clustering for market segments
+#   hdbscan>=0.8             the standalone density-based clusterer (scikit-learn's is used when this is absent)
+#   ortools>=9.10            independent CP-SAT cross-check of the improvement plan
+#   sentence-transformers    pre-trained neural embeddings (BGE-M3 or all-MiniLM); without it retrieval is lexical

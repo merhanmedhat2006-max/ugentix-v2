@@ -1,0 +1,33 @@
+{
+  "fixture": {
+    "kind": "synthetic",
+    "provider": "brave",
+    "method": "GET",
+    "url": "https://api.search.brave.com/res/v1/web/search",
+    "created": "2026-12-11",
+    "schema_source": "https://api-dashboard.search.brave.com/app/documentation/web-search/responses",
+    "note": "fictional vendors on reserved example.com domains; the JSON shape follows the provider's documented response schema. No live API key was available, so this is NOT a capture of a real search result."
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+    "type": "search",
+    "web": {
+      "type": "search",
+      "results": [
+        {
+          "title": "Zephyr Analytics pricing",
+          "url": "https://zephyr.example.com/pricing",
+          "description": "Plans from $29 per month. Free trial available.",
+          "page_age": "2026-11-02T10:00:00"
+        },
+        {
+          "title": "Northwind Metrics - features",
+          "url": "https://northwind.example.org/features",
+          "description": "Dashboards, alerts and an API for custom metrics.",
+          "page_age": "2026-10-18T09:30:00"
+        }
+      ]
+    }
+  }
+}

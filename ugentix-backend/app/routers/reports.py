@@ -1,0 +1,63 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..deps import current_user
+from ..engine import RECOMMENDATIONS
+from ..errors import not_found
+from ..models import Application, Issue, User
+from ..services.data import (get_sim, has_report, ser_issue, ser_report_details, ser_report_item, ser_sim_item,
+                             simulation_id_from_report, user_issues, user_sims)
+
+router = APIRouter(prefix="/api", tags=["reports-and-issues"])
+
+
+def _issues_by_sim(db: Session, user: User) -> dict[str, list[Issue]]:
+    out: dict[str, list[Issue]] = {}
+    for i in sorted(user_issues(db, user), key=lambda i: i.detected_at):
+        out.setdefault(i.simulation_id, []).append(i)
+    return out
+
+
+@router.get("/reports")
+def list_reports(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    apps = {a.application_id: a for a in db.scalars(select(Application).where(Application.user_id == user.user_id))}
+    by_sim = _issues_by_sim(db, user)
+    rows = [ser_report_item(s, apps[s.application_id], by_sim.get(s.simulation_id, []))
+            for s in user_sims(db, user) if has_report(s) and s.application_id in apps]
+    return sorted(rows, key=lambda r: r["generated_at"], reverse=True)
+
+
+@router.get("/reports/{report_id}")
+def get_report(report_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    sim_id = simulation_id_from_report(report_id)
+    if not sim_id:
+        raise not_found("This report does not exist.")
+    sim = get_sim(db, user, sim_id)
+    if not has_report(sim):
+        raise not_found("This report does not exist.")
+    issues = list(db.scalars(select(Issue).where(Issue.simulation_id == sim_id).order_by(Issue.detected_at)))
+    return ser_report_details(sim, db.get(Application, sim.application_id), issues)
+
+
+@router.get("/issues")
+def list_issues(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    names = {a.application_id: a.application_name for a in db.scalars(select(Application).where(Application.user_id == user.user_id))}
+    return [{**ser_issue(i), "application_name": names.get(i.application_id, "")} for i in user_issues(db, user)]
+
+
+@router.get("/issues/{issue_id}")
+def get_issue(issue_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    issue = db.scalar(select(Issue).where(Issue.issue_id == issue_id, Issue.user_id == user.user_id))
+    if not issue:
+        raise not_found("This issue does not exist.")
+    sim = get_sim(db, user, issue.simulation_id)
+    app = db.get(Application, issue.application_id)
+    return {
+        "issue": ser_issue(issue), "application_name": app.application_name, "target_url": app.target_url,
+        "simulation": ser_sim_item(sim, app),
+        "evidence": [],  # not part of the draft Detected Issue structure
+        "related_steps": [s for s in sim.journey_steps if s["agent_id"] == issue.related_agent],
+        "recommendation": RECOMMENDATIONS.get(issue.issue_type),
+    }

@@ -1,0 +1,40 @@
+{
+  "id": "clutter_lost",
+  "name": "Mariam, lost in the clutter",
+  "name_ar": "مريم، بتتوه من الزحمة",
+  "agent_type": "FrustratedAgent",
+  "description": "Not impatient and not suspicious: just overloaded. Too many links, unnamed buttons and no clear next step and she stops knowing what to click.",
+  "goal": "Get from the landing page to the one thing she came for.",
+  "weights": { "speed": 0.12, "price": 0.10, "trust": 0.08, "clarity": 0.55, "effort": 0.15 },
+  "surrender_threshold": 0.62,
+  "beliefs": [
+    {
+      "name": "interface_clarity",
+      "prior": 0.55,
+      "confidence": 0.35,
+      "label": "The page tells me what to do",
+      "label_ar": "الصفحة بتقولى أعمل إيه"
+    },
+    {
+      "name": "navigation_predictability",
+      "prior": 0.50,
+      "confidence": 0.30,
+      "label": "I can guess where a click takes me",
+      "label_ar": "أعرف الكليك هيودينى فين"
+    }
+  ],
+  "prior_experiences": [
+    {
+      "belief": "interface_clarity",
+      "outcome": 0.0,
+      "weight": 0.5,
+      "note": "A dashboard with forty tiles and no labels."
+    }
+  ],
+  "belief_shifts": {
+    "interface_clarity": { "clarity": -0.90 },
+    "navigation_predictability": { "clarity": -0.35, "effort": -0.30 }
+  },
+  "belief_gain": 1.0,
+  "decay": 0.75
+}

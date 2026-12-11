@@ -1,0 +1,37 @@
+{
+  "fixture": {
+    "kind": "synthetic",
+    "provider": "tavily",
+    "method": "POST",
+    "url": "https://api.tavily.com/search",
+    "created": "2026-12-11",
+    "schema_source": "https://docs.tavily.com/documentation/api-reference/endpoint/search",
+    "note": "fictional vendors on reserved example.com domains; the JSON shape follows the provider's documented response schema. No live API key was available, so this is NOT a capture of a real search result."
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+    "query": "zephyr analytics pricing",
+    "response_time": 0.41,
+    "results": [
+      {
+        "title": "Zephyr Analytics - Pricing",
+        "url": "https://zephyr.example.com/pricing",
+        "content": "Zephyr Analytics starts at $29 per month for the Starter plan, with a free trial.",
+        "score": 0.94
+      },
+      {
+        "title": "Zephyr Analytics review - Example Reviews",
+        "url": "https://reviews.example.org/zephyr-analytics",
+        "content": "Reviewers say Zephyr Analytics is easy to set up but its reporting is thin.",
+        "score": 0.81
+      },
+      {
+        "title": "Best analytics tools 2026 - Example List",
+        "url": "https://list.example.net/analytics",
+        "content": "A roundup of analytics tools including Zephyr Analytics and Northwind Metrics.",
+        "score": 0.72
+      }
+    ]
+  }
+}

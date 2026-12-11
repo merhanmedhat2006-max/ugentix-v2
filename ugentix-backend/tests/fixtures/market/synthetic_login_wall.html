@@ -1,0 +1,21 @@
+<!-- FIXTURE: synthetic | created: 2026-12-11 | purpose: a page that asks for a sign-in must be refused, not scraped | vendor "Northwind Metrics" is fictional and the host is a reserved example.org subdomain: this is NOT a real page -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in to Northwind Metrics</title>
+  <meta property="og:site_name" content="Northwind Metrics">
+</head>
+<body>
+  <h1>Sign in</h1>
+  <p>Sign in to continue to your workspace.</p>
+  <form action="/login" method="post">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password">
+    <button type="submit">Sign in</button>
+  </form>
+  <p>Members only: plans, invoices and usage reports live behind this page.</p>
+</body>
+</html>

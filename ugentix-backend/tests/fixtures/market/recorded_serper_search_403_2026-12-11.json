@@ -1,0 +1,16 @@
+{
+  "fixture": {
+    "kind": "recorded",
+    "provider": "serper",
+    "method": "POST",
+    "url": "https://google.serper.dev/search",
+    "captured_at": "2026-12-11T00:47Z",
+    "note": "verbatim body returned when no X-API-KEY was sent",
+    "content_type": "application/json"
+  },
+  "status": 403,
+  "body": {
+    "message": "Unauthorized. Sign up for a free account.",
+    "statusCode": 403
+  }
+}

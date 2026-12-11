@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+
+# Node
+node_modules/
+dist/
+
+# Secrets and local config — never commit these
+.env
+!.env.example
+!deploy.env.example
+
+# OS/editor
+.DS_Store
+*.log

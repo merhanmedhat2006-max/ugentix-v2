@@ -1,0 +1,40 @@
+{
+  "id": "explorer",
+  "name": "Yara, the patient explorer",
+  "name_ar": "يارا، بتستكشف باستفاضة",
+  "agent_type": "ExplorerAgent",
+  "description": "Has time and curiosity. Wants to see the whole product: features, pricing, about, help. Tolerates clutter and slowness better than anyone else, which is exactly why she is the control case.",
+  "goal": "Understand what this product offers and what it costs.",
+  "weights": { "speed": 0.15, "price": 0.20, "trust": 0.20, "clarity": 0.25, "effort": 0.20 },
+  "surrender_threshold": 0.50,
+  "beliefs": [
+    {
+      "name": "content_depth",
+      "prior": 0.55,
+      "confidence": 0.40,
+      "label": "There is real content behind this page",
+      "label_ar": "فيه محتوى حقيقى ورا الصفحة"
+    },
+    {
+      "name": "price_transparency",
+      "prior": 0.50,
+      "confidence": 0.30,
+      "label": "This site shows its prices",
+      "label_ar": "الموقع بيوضح أسعاره"
+    }
+  ],
+  "prior_experiences": [
+    {
+      "belief": "content_depth",
+      "outcome": 1.0,
+      "weight": 0.4,
+      "note": "A documentation site that rewarded an hour of reading."
+    }
+  ],
+  "belief_shifts": {
+    "content_depth": { "clarity": 0.35, "price": 0.30 },
+    "price_transparency": { "price": -0.50 }
+  },
+  "belief_gain": 1.0,
+  "decay": 0.85
+}

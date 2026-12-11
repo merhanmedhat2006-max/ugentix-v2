@@ -1,0 +1,40 @@
+{
+  "id": "trust_guardian",
+  "name": "Noha, the cautious data owner",
+  "name_ar": "نهى، خايفة على بياناتها",
+  "agent_type": "GoalOrientedAgent",
+  "description": "Wants the product but will not hand over an email or a card before the site proves it is careful: privacy, terms, a real contact, no surprises.",
+  "goal": "Check whether this site can be trusted with personal data before signing up.",
+  "weights": { "speed": 0.08, "price": 0.10, "trust": 0.50, "clarity": 0.20, "effort": 0.12 },
+  "surrender_threshold": 0.58,
+  "beliefs": [
+    {
+      "name": "site_trustworthiness",
+      "prior": 0.50,
+      "confidence": 0.55,
+      "label": "This site is careful with people",
+      "label_ar": "الموقع بيتعامل باحترام مع الناس"
+    },
+    {
+      "name": "privacy_respect",
+      "prior": 0.55,
+      "confidence": 0.35,
+      "label": "My data will not be misused",
+      "label_ar": "بياناتى مش هتستخدم غلط"
+    }
+  ],
+  "prior_experiences": [
+    {
+      "belief": "site_trustworthiness",
+      "outcome": 0.0,
+      "weight": 0.7,
+      "note": "A site asked for a card before showing its terms."
+    }
+  ],
+  "belief_shifts": {
+    "site_trustworthiness": { "trust": -1.00, "price": 0.20 },
+    "privacy_respect": { "trust": -0.50, "effort": -0.25 }
+  },
+  "belief_gain": 1.0,
+  "decay": 0.80
+}
