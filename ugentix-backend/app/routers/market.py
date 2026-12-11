@@ -57,14 +57,15 @@ def store_analysis(application_id: str, user: User = Depends(current_user), db=D
         brief = MarketBrief(product=application.application_name, queries=[query], max_sources=8)
         report = client.research(brief)
         try:
-            markdown = render_markdown(report)
+            markdown = render_markdown(report) if report.status == "ok" else ""
         except Exception:
             markdown = ""
+        notes = report.notes if report.status == "ok" else ["Market research is unavailable. No market claims were generated."]
         return {"application_id": application.application_id, "application_name": application.application_name,
                 "target_url": application.target_url, "run_id": finished.simulation_id if finished else None,
                 "run_status": finished.simulation_status if finished else None, "audit_findings": issue_rows,
                 "market": {"status": report.status, "markdown": markdown, "sources": _sources(report),
-                           "notes": report.notes, "generated_at": report.generated_at}}
+                           "notes": notes, "generated_at": report.generated_at}}
     except SearchUnavailable as exc:
         return {"application_id": application.application_id, "application_name": application.application_name,
                 "target_url": application.target_url, "run_id": finished.simulation_id if finished else None,
