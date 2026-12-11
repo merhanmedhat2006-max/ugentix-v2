@@ -89,6 +89,8 @@ class Issue(Base):
     # The stable defect code and the values its sentence needs, so the screen can say it in either language.
     code: Mapped[str] = mapped_column(String(60), default="")
     params: Mapped[dict] = mapped_column(JSON, default=dict)
+    recommendation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evidence: Mapped[list] = mapped_column(JSON, default=list)
     description: Mapped[str] = mapped_column(Text)
     severity: Mapped[str] = mapped_column(String(10))  # low|medium|high
     page_url: Mapped[str] = mapped_column(String(2048))

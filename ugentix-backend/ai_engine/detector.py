@@ -32,7 +32,8 @@ class Finding:
     description: str
     page_url: str
     agent_id: str                       # the agent that reported it first
-    recommendation: str | None = None   # set when the LLM analysis layer rewrote this finding
+    recommendation: str | None = None   # generated from captured evidence, never a static type template
+    evidence: list[dict] = field(default_factory=list)
     # Every agent that hit the same defect. The issue is reported once, but who hit it is what the persona
     # comparison needs: a defect four personas share and one only the price hunter hits are different findings.
     agents: list = field(default_factory=list)
@@ -90,7 +91,15 @@ class IssueDetector:
         added to the finding's ``agents``. That list is what fixes the old de-duplication, which kept the first
         agent's name and dropped everyone else's.
         """
-        found = self._from_journey(agent_id, steps) + [f for c in checks for f in self._from_check(c)]
+        found = self._from_journey(agent_id, steps)
+        for check in checks:
+            for finding in self._from_check(check):
+                finding.evidence.extend(check.detail.get("evidence") or [])
+                found.append(finding)
+        for finding in found:
+            matching_steps = [step for step in steps if step.page_url == finding.page_url and step.meta.get("evidence")]
+            if matching_steps:
+                finding.evidence.extend(matching_steps[-1].meta["evidence"])
         new: list[Finding] = []
         touched: list[Finding] = []
         for f in found:

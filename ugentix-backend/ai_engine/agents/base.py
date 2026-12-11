@@ -91,12 +91,17 @@ class BaseAgent:
         return self.ctx.should_stop()
 
     def log(self, action_type, description, url, ok, error_code=None, message=None, **meta):
+        if not ok:
+            proof = self.b.capture_evidence("failed_action", {"action": description, "error": error_code or message or ""})
+            if proof:
+                meta["evidence"] = [proof]
         step = self.ctx.tracker.record(self.agent_id, action_type, description, url, ok, error_code, message, **meta)
         self.pace()
         return step
 
     def check(self, kind: str, url: str, **detail) -> None:
-        self.ctx.checks.append(PageCheck(self.agent_id, kind, url, detail))
+        evidence = self.b.capture_evidence(kind, detail)
+        self.ctx.checks.append(PageCheck(self.agent_id, kind, url, {**detail, **({"evidence": [evidence]} if evidence else {})}))
 
     # --- navigation and page signals ---
     def navigate(self, url: str, description: str | None = None, **meta):

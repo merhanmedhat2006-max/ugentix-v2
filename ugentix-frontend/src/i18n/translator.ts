@@ -9,6 +9,9 @@ export function translate(source: string): string {
   const key = norm(source);
   if (!key) return source;
   let out: string | undefined = AR_TEXT[key];
+  if (out === undefined && key.toLowerCase().startsWith('no search provider is configured')) {
+    out = 'تعذر البحث في السوق لعدم إعداد مزود بحث. لم تُجرَ عملية بحث ولم تُنشأ ادعاءات غير موثقة.';
+  }
   if (out === undefined) {
     for (const [re, fn] of AR_PATTERNS) {
       const m = key.match(re);

@@ -93,6 +93,7 @@ export interface LiveAgentState {
 
 export interface LiveSnapshot {
   simulation_id: string;
+  application_name: string;
   simulation_status: SimulationStatus;
   agents: LiveAgentState[];
   journey: JourneyStep[];

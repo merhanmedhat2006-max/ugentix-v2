@@ -56,8 +56,13 @@ export function IssueDetailsPage() {
           </Card>
           <Card title="Evidence">
             {data.evidence.length === 0
-              ? <EmptyState title="No evidence recorded" description="No evidence is available for this issue. It will appear here when the backend provides it." />
-              : <ul className="plain-list">{data.evidence.map((e) => <li key={e}>{e}</li>)}</ul>}
+              ? <EmptyState title={ar ? 'لا توجد صورة محفوظة لهذه المشكلة' : 'No screenshot was captured for this finding'} description={ar ? 'لم تتضمن بيانات هذه الجولة لقطة شاشة؛ ستظهر الأدلة هنا في الجولات الجديدة التي تلتقطها.' : 'This run has no stored screenshot for this finding. New runs capture the page where the issue is detected.'} />
+              : <div style={{ display: 'grid', gap: 'var(--space-4)' }}>{data.evidence.map((e) => (
+                  <figure key={e.file} style={{ margin: 0 }}>
+                    <a href={e.url} target="_blank" rel="noreferrer"><img src={e.url} alt={ar ? 'لقطة شاشة للصفحة وقت اكتشاف المشكلة' : 'Screenshot of the page when the issue was detected'} style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} /></a>
+                    <figcaption className="settings-note">{e.label} · <a href={e.page_url} target="_blank" rel="noreferrer">{e.page_url}</a></figcaption>
+                  </figure>
+                ))}</div>}
           </Card>
           <Card title="Related journey steps">
             <p className="settings-note" style={{ marginBottom: 'var(--space-3)' }}>
@@ -78,8 +83,8 @@ export function IssueDetailsPage() {
           </Card>
           <Card title="Recommendation">
             {data.recommendation
-              ? <><Alert tone="warning"><strong>Demo recommendation.</strong> Example text, not produced by an agent.</Alert><p>{data.recommendation}</p></>
-              : <p style={{ margin: 0 }}>No recommendation is available for this issue.</p>}
+              ? <p style={{ margin: 0 }}>{data.recommendation}</p>
+              : <Alert tone="warning">{ar ? `لم ينتج الوكيل توصية موثوقة من أدلة هذه المشكلة في هذه الجولة.${data.evidence.some((e) => e.recommendation_error) ? ` سبب التعذّر: ${data.evidence.find((e) => e.recommendation_error)?.recommendation_error}` : ''}` : `The agent did not produce a reliable recommendation from this finding’s evidence in this run.${data.evidence.some((e) => e.recommendation_error) ? ` Reason: ${data.evidence.find((e) => e.recommendation_error)?.recommendation_error}` : ''}`}</Alert>}
           </Card>
         </div>
       </div>

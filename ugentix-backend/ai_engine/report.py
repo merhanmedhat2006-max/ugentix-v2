@@ -10,7 +10,6 @@ Two sections exist for the persona comparison (ai_engine/cognitive):
 import re
 from datetime import datetime, timezone
 
-from .detector import RECOMMENDATIONS
 
 WEIGHT = {"high": 8, "medium": 4, "low": 1}
 CLASSIFICATIONS = ("universal", "persona_specific", "insufficient_evidence")
@@ -63,6 +62,7 @@ def group_findings(issues: list[dict]) -> list[dict]:
             "affected_pages": pages,
             "occurrences": len(items),
             "related_agents": sorted({a for i in items for a in (i.get("related_agents") or [])}),
+            "recommendation": next((i.get("recommendation") for i in items if i.get("recommendation")), None),
             "code": key,
             "params": dict(items[0].get("params") or {}),
             "signature": key,
@@ -113,7 +113,8 @@ def build_report(test_id: str, status: str, issues: list[dict], metrics: list[di
     by_type: dict[str, int] = {}
     for f in findings:
         by_type[f["issue_type"]] = by_type.get(f["issue_type"], 0) + 1
-    recs = [{"issue_type": t, "text": RECOMMENDATIONS[t], "issue_count": n} for t, n in sorted(by_type.items(), key=lambda x: -x[1]) if t in RECOMMENDATIONS]
+    recs = [{"issue_type": f["issue_type"], "text": f["recommendation"], "issue_count": f["occurrences"]}
+            for f in findings if f.get("recommendation")]
     issues_by_agent: dict[str, list] = {}
     for i in issues:
         for agent in i["related_agents"]:

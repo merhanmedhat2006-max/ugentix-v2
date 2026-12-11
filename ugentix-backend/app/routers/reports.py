@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import current_user
-from ..engine import RECOMMENDATIONS
 from ..errors import not_found
 from ..models import Application, Issue, User
 from ..services.data import (get_sim, has_report, ser_issue, ser_report_details, ser_report_item, ser_sim_item,
@@ -54,10 +53,28 @@ def get_issue(issue_id: str, user: User = Depends(current_user), db: Session = D
         raise not_found("This issue does not exist.")
     sim = get_sim(db, user, issue.simulation_id)
     app = db.get(Application, issue.application_id)
-    return {
-        "issue": ser_issue(issue), "application_name": app.application_name, "target_url": app.target_url,
+    return {"issue": ser_issue(issue), "application_name": app.application_name, "target_url": app.target_url,
         "simulation": ser_sim_item(sim, app),
-        "evidence": [],  # not part of the draft Detected Issue structure
+        "evidence": [{"type": item.get("type"), "file": item.get("file"), "url": f"/api/issues/{issue_id}/evidence/{item.get('file')}",
+                      "page_url": item.get("page_url"), "captured_at": item.get("captured_at"), "label": item.get("label")}
+                     for item in (issue.evidence or []) if item.get("file")],
         "related_steps": [s for s in sim.journey_steps if s["agent_id"] == issue.related_agent],
-        "recommendation": RECOMMENDATIONS.get(issue.issue_type),
+        "recommendation": issue.recommendation,
     }
+
+
+@router.get("/issues/{issue_id}/evidence/{filename}")
+def issue_evidence(issue_id: str, filename: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from pathlib import Path
+    from fastapi.responses import FileResponse
+    import re
+    issue = db.scalar(select(Issue).where(Issue.issue_id == issue_id, Issue.user_id == user.user_id))
+    if not issue or not re.fullmatch(r"[0-9a-f]{32}\.png", filename):
+        raise not_found("This evidence does not exist.")
+    from ..config import settings
+    root = Path(__import__("os").environ.get("UGENTIX_EVIDENCE_DIR") or ".ugentix-evidence").resolve()
+    allowed = {item.get("file") for item in (issue.evidence or [])}
+    target = (root / filename).resolve()
+    if filename not in allowed or target.parent != root or not target.is_file():
+        raise not_found("This evidence does not exist.")
+    return FileResponse(target, media_type="image/png", filename=filename)

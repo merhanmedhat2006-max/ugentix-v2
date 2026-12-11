@@ -1344,5 +1344,56 @@ Object.assign(AR_TEXT, {
   'Explorer Agent': 'وكيل الاستكشاف',
   'Goal-Oriented Agent': 'الوكيل الموجّه بالأهداف',
   'Frustrated Agent': 'وكيل رصد العوائق',
+  'Optimization': 'التحسين',
+  'Latest run for': 'أحدث جولة لـ',
+  'Open Pareto plan and sensitivity': 'افتح خطة باريتو وتحليل الحساسية',
+  'No application to optimize yet': 'لا يوجد تطبيق لتحسينه بعد',
+  'No completed run for this application': 'لا توجد جولة مكتملة لهذا التطبيق',
+  'Use MAAO on another existing run': 'استخدم MAAO على جولة أخرى',
+});
+
+Object.assign(AR_TEXT, {
+  'Live test for': 'اختبار مباشر لموقع',
+  'Recorded actions': 'الإجراءات المسجلة',
+  'Detected issues': 'المشكلات المكتشفة',
+  'Last updated': 'آخر تحديث',
+  'What the visitors are doing': 'ما يفعله الزوار',
+  'Current action': 'ما يفعله الآن',
+  'Not started yet': 'لم يبدأ بعد',
+  'Current page': 'الصفحة الحالية',
+  'No screenshot was captured for this finding': 'لم تُلتقط صورة لهذه المشكلة',
+  'This run has no stored screenshot for this finding. New runs capture the page where the issue is detected.': 'لا تتوفر صورة لهذه المشكلة في هذه الجولة. ستلتقط الجولات الجديدة صورة للصفحة عند اكتشاف المشكلة.',
+  'The agent did not produce a reliable recommendation from this finding’s evidence in this run.': 'لم ينتج الوكيل توصية موثوقة من أدلة هذه المشكلة في هذه الجولة.',
+});
+
+
+Object.assign(AR_TEXT, {
+  'Store analysis': 'تحليل المتجر',
+  'Analysis of': 'تحليل',
+  'and the latest audit of its target URL.': 'وآخر فحص للرابط المستهدف.',
+  'Add a web application and run a test to see a sourced store analysis here.': 'أضف تطبيق ويب وشغّل اختبارًا لعرض تحليل المتجر ومصادره هنا.',
+  'Loading applications…': 'جارٍ تحميل التطبيقات…',
+  'Could not load your applications. Refresh and try again.': 'تعذر تحميل تطبيقاتك. حدّث الصفحة وحاول مجددًا.',
+  'No application to analyse yet': 'لا يوجد تطبيق لتحليله بعد',
+  'Add a store and run a test first. Its audit findings and sourced market research will appear here.': 'أضف متجرًا وشغّل اختبارًا أولًا. ستظهر هنا نتائج الفحص وأبحاث السوق ذات المصادر.',
+  'Building the store analysis from the audit and sources…': 'جارٍ إعداد تحليل المتجر من الفحص والمصادر…',
+  'The store entered for this audit': 'المتجر الذي خضع لهذا الفحص',
+  'Store': 'المتجر', 'Target': 'الرابط المستهدف', 'Latest run': 'أحدث جولة',
+  'Findings from the latest audit': 'نتائج أحدث فحص',
+  'No audit findings': 'لا توجد نتائج فحص',
+  'The latest completed run did not record issues. It does not establish claims about the wider market or customer opinions.': 'لم تسجل أحدث جولة مكتملة مشكلات. وهذا لا يثبت شيئًا عن السوق الأوسع أو آراء العملاء.',
+  'Market and store context from cited sources': 'سياق السوق والمتجر من مصادر موثقة',
+  'No source-backed market analysis is available for this store yet.': 'لا يتوفر بعد تحليل للسوق مدعوم بمصادر لهذا المتجر.',
+  'The agent did not produce a reliable recommendation from this finding’s evidence in this run.': 'لم ينتج الوكيل توصية موثوقة من أدلة هذه المشكلة في هذه الجولة.',
   'Accessibility Agent': 'وكيل إمكانية الوصول',
+  'Insecure script blocked.': 'حُجب نص برمجي غير آمن.',
+  'No recommendation is available for this report.': 'لا تتوفر توصية لهذا التقرير.',
+});
+
+Object.assign(AR_TEXT, {
+  'The page does not declare its language, which confuses screen readers.': 'الصفحة لا تعلن لغتها، وهذا يربك قارئات الشاشة.',
+});
+
+Object.assign(AR_TEXT, {
+  'Market search is unavailable because no search provider is configured. The audit findings below remain available, but no market claims were generated.': 'تعذر البحث في السوق لعدم إعداد مزود بحث. تظل نتائج الفحص أدناه متاحة، لكن لم تُنشأ ادعاءات عن السوق.',
 });

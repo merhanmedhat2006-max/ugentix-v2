@@ -4,6 +4,7 @@ import { BackLink } from '../../components/applications/DetailLists';
 import { SimulationStatusBadge } from '../../components/applications/StatusBadges';
 import { JourneyTimeline, RunStatusBadge } from '../../components/simulations/parts';
 import { Alert, Button, Card, ConfirmModal, ErrorState, LoadingState } from '../../components/ui';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatDateTime } from '../../lib/format';
 import { errorText, simulationLiveService } from '../../services/simulations';
 import type { LiveSnapshot } from '../../types/simulation';
@@ -12,6 +13,8 @@ import '../../components/simulations/simulations.css';
 
 export function SimulationLivePage() {
   const { id = '' } = useParams();
+  const { language } = useLanguage();
+  const ar = language === 'ar';
   const [snapshot, setSnapshot] = useState<LiveSnapshot>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -48,7 +51,7 @@ export function SimulationLivePage() {
     <div className="page">
       <BackLink to="/simulations">Back to simulations</BackLink>
       <div className="page-head">
-        <div><h1>Live monitoring: {snapshot.simulation_id}</h1><SimulationStatusBadge status={snapshot.simulation_status} /></div>
+        <div><h1>{ar ? `مراقبة اختبار ${snapshot.application_name}` : `Live test for ${snapshot.application_name}`} <bdi dir="ltr" style={{ unicodeBidi: 'isolate' }}>#{snapshot.simulation_id.slice(-6)}</bdi></h1><SimulationStatusBadge status={snapshot.simulation_status} /></div>
         <div className="page-head__actions">
           <Button to={`/simulations/${snapshot.simulation_id}`} variant="secondary">View details</Button>
           <Button variant="danger" disabled={!caps.stop_simulation || !running} onClick={() => setConfirmStop(true)}>Stop Simulation</Button>
@@ -60,10 +63,10 @@ export function SimulationLivePage() {
         <strong>Live updates are not connected.</strong> This is a snapshot taken when the page loaded, not a real-time feed. {!running && 'This simulation is not running. '}The page will update live only when a backend provides it.
       </Alert>}
       <dl className="sim-facts">
-        <div className="sim-fact"><dt>Status</dt><dd>{snapshot.simulation_status}</dd></div>
-        <div className="sim-fact"><dt>Step count</dt><dd>{snapshot.step_count}</dd></div>
-        <div className="sim-fact"><dt>Detected issues</dt><dd>{snapshot.issue_count ?? 'Not available'}</dd></div>
-        <div className="sim-fact"><dt>Snapshot time</dt><dd>{formatDateTime(snapshot.updated_at)}</dd></div>
+        <div><dt>{ar ? 'حالة المحاكاة' : 'Status'}</dt><dd>{ar ? ({ queued: 'في الانتظار', running: 'جارٍ', completed: 'مكتملة', failed: 'فشلت' } as const)[snapshot.simulation_status] : snapshot.simulation_status}</dd></div>
+        <div className="sim-fact"><dt>{ar ? 'الإجراءات المسجلة' : 'Recorded actions'}</dt><dd><bdi>{snapshot.step_count}</bdi></dd></div>
+        <div className="sim-fact"><dt>{ar ? 'المشكلات المكتشفة' : 'Detected issues'}</dt><dd><bdi>{snapshot.issue_count ?? '—'}</bdi></dd></div>
+        <div className="sim-fact"><dt>{ar ? 'وقت آخر تحديث' : 'Last updated'}</dt><dd>{formatDateTime(snapshot.updated_at)}</dd></div>
       </dl>
       <Card title="What the visitors are doing">
         {snapshot.agents.length === 0 ? <p>No visitor runs were recorded.</p> : (
@@ -73,9 +76,9 @@ export function SimulationLivePage() {
                 <section key={a.agent_id} className="live-agent" style={{ background: 'var(--color-sky)' }} aria-label={`Visitor ${index + 1}`}>
                   <div className="live-agent__head"><strong>{`Visitor ${index + 1}`}</strong><RunStatusBadge status={a.status} /></div>
                   <dl>
-                    <div><dt>Current action</dt><dd>{a.current_action ?? 'None yet'}</dd></div>
-                    <div><dt>Current page URL</dt><dd>{a.current_page_url ?? 'None yet'}</dd></div>
-                    <div><dt>Steps</dt><dd>{a.step_count}</dd></div>
+                    <div><dt>{ar ? 'ما يفعله الآن' : 'Current action'}</dt><dd>{a.current_action ?? (ar ? 'لم يبدأ بعد' : 'Not started yet')}</dd></div>
+                    <div><dt>{ar ? 'الصفحة الحالية' : 'Current page'}</dt><dd dir="ltr" style={{ unicodeBidi: 'isolate', overflowWrap: 'anywhere' }}>{a.current_page_url ?? '—'}</dd></div>
+                    <div><dt>{ar ? 'الإجراءات المسجلة' : 'Recorded actions'}</dt><dd><bdi>{a.step_count}</bdi></dd></div>
                   </dl>
                 </section>
               );

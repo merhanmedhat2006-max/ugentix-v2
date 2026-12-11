@@ -39,6 +39,8 @@ ADDED_COLUMNS = (
     ("issues", "related_agents", "JSON"),
     ("issues", "code", "VARCHAR(60)"),
     ("issues", "params", "JSON"),
+    ("issues", "recommendation", "TEXT"),
+    ("issues", "evidence", "JSON"),
 )
 
 

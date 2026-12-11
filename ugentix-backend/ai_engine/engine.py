@@ -200,8 +200,9 @@ class RealEngine:
         agent_events: list[dict] = []
         persona_summary: dict[str, dict] = {}
         storage_path = str(store.storage_state_path(run_key)) if run_key else None
-        with BrowserSession(self.allow_private, int(settings["nav_timeout_ms"]), self.headless,
-                            storage_state_path=storage_path if resume is not None else None) as browser:
+        browser = BrowserSession(self.allow_private, int(settings["nav_timeout_ms"]), self.headless,
+                            storage_state_path=storage_path if resume is not None else None)
+        with browser:
             if resume is not None and resume.browser.get("url"):
                 try:  # continue on the page the earlier attempt stopped on, with its cookies restored
                     browser.goto(str(resume.browser["url"]))
@@ -251,10 +252,12 @@ class RealEngine:
                     # the stored row carries the same normalised code the report groups by, so every surface
                     # counts the same findings instead of re-deriving its own groups from the raw detector code
                     iid = sink.issue(f.issue_type, f.description, f.severity, f.page_url, f.agent_id,
-                                     code=defect_code(f), params=getattr(f, "params", None))
+                                     code=defect_code(f), params=getattr(f, "params", None),
+                                     recommendation=f.recommendation, evidence=f.evidence)
                     row = {"issue_id": iid, "issue_type": f.issue_type, "description": f.description, "severity": f.severity,
                            "page_url": f.page_url, "related_agent": f.agent_id, "related_agents": list(f.agents),
-                           "code": defect_code(f), "params": dict(f.params or {})}
+                           "code": defect_code(f), "params": dict(f.params or {}),
+                           "recommendation": f.recommendation, "evidence": list(f.evidence)}
                     issue_by_defect[key] = row
                     all_issues.append(row)
                     all_findings.append(f)

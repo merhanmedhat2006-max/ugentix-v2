@@ -55,10 +55,12 @@ class DbSink:
                            "status": "completed" if result == "success" else "failed"})
         self._flush()
 
-    def issue(self, issue_type, description, severity, page_url, related_agent, code="", params=None) -> str:
+    def issue(self, issue_type, description, severity, page_url, related_agent, code="", params=None,
+              recommendation=None, evidence=None) -> str:
         row = Issue(user_id=self.sim.user_id, application_id=self.sim.application_id, simulation_id=self.sim.simulation_id,
                     issue_type=issue_type, description=description, severity=severity, page_url=page_url,
-                    related_agent=related_agent, code=code or "", params=dict(params or {}), detected_at=utcnow())
+                    related_agent=related_agent, code=code or "", params=dict(params or {}),
+                    recommendation=recommendation, evidence=list(evidence or []), detected_at=utcnow())
         self.db.add(row)
         self.sim.issue_count = (self.sim.issue_count or 0) + 1
         self.db.flush()

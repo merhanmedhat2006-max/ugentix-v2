@@ -45,8 +45,18 @@ class RealEngineThroughApi(unittest.TestCase):
             rep = c.get(f"/api/reports/report_{sim_id}", headers=h).json()
             self.assertTrue(any(i["issue_type"] == "broken_link" for i in rep["detected_issues"]))
             self.assertIn("health_score", rep["summary"])
-            self.assertTrue(rep["recommendations"])
+            self.assertEqual(rep["recommendations"], [])  # Rule-based test has no grounded model recommendations
             self.assertTrue(all(not f["is_demo"] for f in rep["feedback_messages"]))
+            issue = next((i for i in rep["detected_issues"] if i.get("code") == "inputs_unlabeled"), None)
+            self.assertIsNotNone(issue, "sample site should produce the unlabeled-input finding")
+            detail = c.get(f"/api/issues/{issue['issue_id']}", headers=h).json()
+            self.assertTrue(detail["evidence"], "real run should attach evidence screenshot")
+            evidence = detail["evidence"][0]
+            self.assertTrue(evidence["url"])
+            image = c.get(evidence["url"], headers=h)
+            self.assertEqual(image.status_code, 200, image.text[:200])
+            self.assertEqual(image.headers.get("content-type"), "image/png")
+            self.assertGreater(len(image.content), 1000)
             # SSRF: private targets are refused when not explicitly allowed
             strict = replace(real, allow_private_targets=False)
             with mock.patch.object(tests_router, "settings", strict):

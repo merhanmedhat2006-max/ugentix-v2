@@ -21,6 +21,7 @@ class LLMAnalyzer:
     def __init__(self, client: LLMClient):
         self.client = client
         self.failed = 0
+        self.last_error: str | None = None
 
     @property
     def ready(self) -> bool:
@@ -35,6 +36,7 @@ class LLMAnalyzer:
                                              max_tokens=1400)
         except LLMError as e:
             self.failed += 1
+            self.last_error = f"{type(e).__name__}: {str(e)[:160]}"
             log.warning("LLM analysis call failed: %s", e)
             return None
 
@@ -71,22 +73,28 @@ class LLMAnalyzer:
             return None
         payload = {"site": site,
                    "issues": [{"index": i, "issue_type": f.issue_type, "severity": f.severity,
-                               "description": f.description, "page_url": f.page_url} for i, f in enumerate(findings)]}
+                               "description": f.description, "page_url": f.page_url,
+                               "evidence": f.evidence} for i, f in enumerate(findings)]}
         data = self._json(analysis_messages(payload))
         if not data:
-            return None
+            for finding in findings:
+                finding.recommendation = None
+                if self.last_error and finding.evidence:
+                    finding.evidence[-1]["recommendation_error"] = self.last_error
+            return findings
         by_index = {int(x.get("index")): x for x in (data.get("issues") or []) if isinstance(x, dict) and str(x.get("index", "")).isdigit()}
         out = []
         for i, f in enumerate(findings):
             a = by_index.get(i)
             if not a:
+                f.recommendation = None
                 out.append(f)
                 continue
             desc = str(a.get("description") or "").strip()
             out.append(Finding(f.issue_type, _sev(a.get("severity"), f.severity), (desc or f.description)[:600],
                                f.page_url, f.agent_id,
-                               recommendation=str(a.get("recommendation") or "").strip()[:300] or f.recommendation,
-                               agents=list(f.agents)))
+                               recommendation=str(a.get("recommendation") or "").strip()[:500] or None,
+                               evidence=list(f.evidence), agents=list(f.agents), code=f.code, params=dict(f.params or {})))
         return out
 
     # --- agent feedback ---

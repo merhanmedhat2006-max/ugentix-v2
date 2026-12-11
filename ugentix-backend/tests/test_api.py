@@ -139,7 +139,7 @@ class ApiTests(unittest.TestCase):
         issues = self.c.get("/api/issues", headers=auth(t)).json()
         detail = self.c.get(f"/api/issues/{issues[0]['issue_id']}", headers=auth(t)).json()
         self.assertEqual(detail["application_name"], "Flow")
-        self.assertIsNotNone(detail["recommendation"])
+        self.assertIsNone(detail["recommendation"])  # API test double has no browser evidence or agent-written fix
 
         dash = self.c.get("/api/dashboard", headers=auth(t)).json()
         self.assertEqual((dash["total_applications"], dash["total_simulations"], dash["completed_tests"]), (1, 1, 1))

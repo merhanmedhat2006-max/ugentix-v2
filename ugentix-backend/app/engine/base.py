@@ -18,7 +18,8 @@ class EventSink(Protocol):
         """Records an Agent Action (2.3) and the matching Journey Step (2.4)."""
 
     def issue(self, issue_type: str, description: str, severity: str, page_url: str, related_agent: str | None,
-              code: str = "", params: dict | None = None) -> str:
+              code: str = "", params: dict | None = None, recommendation: str | None = None,
+              evidence: list[dict] | None = None) -> str:
         """Records a Detected Issue (2.5). Returns the issue_id.
 
         ``code`` is the stable defect code and ``params`` the values its sentence needs, so any screen can say the

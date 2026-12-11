@@ -1,4 +1,5 @@
 """Browser Automation (Playwright). One BrowserSession per simulation, shared by the agents one after another."""
+import os
 import time
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, urldefrag
@@ -87,10 +88,11 @@ def same_origin(a: str, b: str) -> bool:
 
 class BrowserSession:
     def __init__(self, allow_private: bool = False, nav_timeout_ms: int = 15000, headless: bool = True,
-                 storage_state_path: str | None = None):
+                 storage_state_path: str | None = None, evidence_dir: str | None = None):
         self.allow_private, self.nav_timeout_ms, self.headless = allow_private, nav_timeout_ms, headless
         #: Cookies/localStorage from a previous attempt of the same run, so a resume continues the session it had.
         self.storage_state_path = storage_state_path
+        self.evidence_dir = Path(evidence_dir or os.environ.get("UGENTIX_EVIDENCE_DIR") or ".ugentix-evidence")
         self.storage_state_saved: str | None = None
         self._pw = self._browser = self._ctx = self.page = None
         self._dns_cache: dict[str, tuple[float, bool]] = {}  # host -> (expires_at, allowed); short TTL limits DNS rebinding
@@ -104,6 +106,14 @@ class BrowserSession:
     # --- lifecycle ---
     def __enter__(self):
         from playwright.sync_api import sync_playwright
+        _check_interval = int(os.environ.get("UGENTIX_EVIDENCE_CLEANUP_DAYS", "30"))
+        if self.evidence_dir.exists():
+            cutoff = time.time() - _check_interval * 86400
+            for old in self.evidence_dir.glob("*.png"):
+                try:
+                    if old.stat().st_mtime < cutoff: old.unlink()
+                except OSError: pass
+        self.evidence_dir.mkdir(parents=True, exist_ok=True)
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=self.headless, args=["--no-sandbox"])
         restored = None
@@ -123,6 +133,40 @@ class BrowserSession:
         self.page.on("requestfailed", lambda r: self.failed_requests.append({"url": r.url, "status": 0, "reason": (r.failure or "failed")}))
         self.page.on("response", self._on_response)
         return self
+
+    def capture_evidence(self, kind: str, detail: dict) -> dict | None:
+        """Capture a screenshot and the observed offending markup from the page that triggered a check."""
+        if self.page is None:
+            return None
+        import uuid
+        selector = ""
+        sample = str(detail.get("sample") or detail.get("element") or "")
+        if sample.startswith("input#") or sample.startswith("textarea#") or sample.startswith("select#"):
+            selector = sample
+        elif sample.startswith("input[name=") or sample.startswith("textarea[name=") or sample.startswith("select[name="):
+            selector = sample
+        try:
+            observed = self.page.evaluate("""({selector, kind}) => {
+              document.querySelectorAll('[data-ugx-evidence]').forEach(e => { e.style.outline = e.dataset.ugxEvidenceOutline || ''; e.removeAttribute('data-ugx-evidence'); });
+              let el = null;
+              if (selector) { try { el = document.querySelector(selector); } catch {} }
+              if (!el && kind === 'unlabeled_inputs') el = document.querySelector('input:not([aria-label]):not([id]),textarea:not([aria-label]):not([id]),select:not([aria-label]):not([id])');
+              if (!el && kind === 'images_missing_alt') el = document.querySelector('img:not([alt])');
+              if (!el && kind === 'unnamed_controls') el = Array.from(document.querySelectorAll('button,a')).find(e => !(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').trim());
+              if (!el && kind === 'failed_action') { el=document.activeElement; if (!el || el===document.body) el=document.elementFromPoint(innerWidth/2,innerHeight/2); }
+              if (el) { el.dataset.ugxEvidence='1'; el.dataset.ugxEvidenceOutline=el.style.outline||''; el.style.outline='4px solid #e11d48'; el.style.outlineOffset='3px'; }
+              return el ? {markup: el.outerHTML.slice(0,1200), text: (el.innerText||el.value||el.getAttribute('aria-label')||'').slice(0,300)} : {markup:'',text:''};
+            }""", {"selector": selector, "kind": kind})
+        except Exception:
+            observed = {"markup": "", "text": ""}
+        try:
+            self.evidence_dir.mkdir(parents=True, exist_ok=True)
+            name = f"{uuid.uuid4().hex}.png"
+            self.page.screenshot(path=str(self.evidence_dir / name), full_page=False, animations="disabled")
+            return {"type":"screenshot", "file":name, "page_url":self.page.url, "captured_at":time.time(),
+                    "label":kind.replace("_"," "), "highlighted":bool(observed.get("markup")), **observed}
+        except Exception:
+            return None
 
     def save_storage_state(self, path: str | None = None) -> str | None:
         """Persist cookies/localStorage for a resume. Returns the path, or None when there is nothing to save."""

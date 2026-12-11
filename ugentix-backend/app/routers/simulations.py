@@ -32,7 +32,8 @@ def get_simulation(simulation_id: str, user: User = Depends(current_user), db: S
 @router.get("/simulations/{simulation_id}/live")
 def live_snapshot(simulation_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Polling endpoint for the live page: call it every 1-2 seconds while simulation_status is queued/running."""
-    return ser_live(get_sim(db, user, simulation_id))
+    sim = get_sim(db, user, simulation_id)
+    return ser_live(sim, _app(db, sim.application_id).application_name)
 
 
 @router.post("/simulations/{simulation_id}/stop", status_code=202)

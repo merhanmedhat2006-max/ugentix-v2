@@ -117,12 +117,12 @@ def page_review_messages(agent_type: str, persona: dict, payload: dict) -> tuple
 def analysis_messages(payload: dict) -> tuple[str, str]:
     system = (
         "You are a senior QA analyst reviewing findings that automated virtual users collected on a website. "
-        "For every finding, rewrite the description so a product team understands what a real user experienced, "
-        "decide the severity from user impact (high = blocks a task or hides content, medium = noticeable friction, "
-        "low = polish), and give one concrete fix.\n"
+        "For every finding, read only the supplied captured screenshot/evidence and explain the specific markup or interaction responsible. "
+        "Rewrite the description so a product team understands what a real user experienced, choose severity from user impact, "
+        "and give one concrete fix as steps that name the offending element or code responsibility. If the evidence is insufficient, "
+        "leave recommendation empty; never use a generic accessibility rule or invent a fix. The recommendation is required only when evidence supports it, and must cite the observed element by selector or markup.\n"
         "Reply with ONE JSON object: {\"issues\": [{\"index\": <input index>, \"severity\": \"low|medium|high\", "
-        "\"description\": \"...\", \"recommendation\": \"...\"}]}. Keep every index, keep the facts (URLs, counts, HTTP "
-        "codes) that the original description had, do not invent new problems, and do not soften a real problem.")
+        "\"description\": \"...\", \"recommendation\": \"...\"}]}. Keep every index and preserve observed facts.")
     return system, json.dumps({"task": "analyze_issues", **payload}, ensure_ascii=False)
 
 

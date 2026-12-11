@@ -7,12 +7,16 @@ import logging
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from ..deps import current_user
 from ..errors import ApiError
+from ..database import get_db
 from ai_engine.market.client import MarketBrief, MarketIntelligence
 from ai_engine.market.render import render_markdown
 from ai_engine.market.types import SearchUnavailable
+from ..models import Application, Issue, User
+from ..services.data import get_app, user_sims
 
 log = logging.getLogger("ugentix.market")
 router = APIRouter(prefix="/api/market", tags=["market"])
@@ -35,6 +39,40 @@ def _sources(report) -> list[dict]:
             "quality_note": source.quality_note, "line": source.line(),
         })
     return rows
+
+
+@router.get("/store/{application_id}")
+def store_analysis(application_id: str, user: User = Depends(current_user), db=Depends(get_db)):
+    """Build a sourced store brief from the latest completed run plus live market sources."""
+    application = get_app(db, user, application_id)
+    sims = user_sims(db, user, application_id)
+    finished = next((s for s in sims if s.simulation_status == "completed"), None)
+    issues = list(db.scalars(select(Issue).where(Issue.simulation_id == finished.simulation_id))) if finished else []
+    issue_rows = [{"issue_id": i.issue_id, "type": i.issue_type, "severity": i.severity,
+                   "description": i.description, "page_url": i.page_url, "code": i.code} for i in issues]
+    query = f"{application.application_name} website store products pricing customer reviews checkout payment accessibility"
+    from ai_engine.market.client import MarketBrief, MarketIntelligence
+    client = MarketIntelligence()
+    try:
+        brief = MarketBrief(product=application.application_name, queries=[query], max_sources=8)
+        report = client.research(brief)
+        try:
+            markdown = render_markdown(report)
+        except Exception:
+            markdown = ""
+        return {"application_id": application.application_id, "application_name": application.application_name,
+                "target_url": application.target_url, "run_id": finished.simulation_id if finished else None,
+                "run_status": finished.simulation_status if finished else None, "audit_findings": issue_rows,
+                "market": {"status": report.status, "markdown": markdown, "sources": _sources(report),
+                           "notes": report.notes, "generated_at": report.generated_at}}
+    except SearchUnavailable as exc:
+        return {"application_id": application.application_id, "application_name": application.application_name,
+                "target_url": application.target_url, "run_id": finished.simulation_id if finished else None,
+                "run_status": finished.simulation_status if finished else None, "audit_findings": issue_rows,
+                "market": {"status": "unavailable", "markdown": "", "sources": [],
+                           "notes": [str(exc)[:200]], "generated_at": ""}}
+    finally:
+        client.close()
 
 
 @router.get("/capabilities")

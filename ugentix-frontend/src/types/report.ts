@@ -29,19 +29,23 @@ export interface IssueListItem extends DetectedIssue {
   application_name: string;
 }
 
+export interface IssueEvidence {
+  type: 'screenshot' | 'video';
+  file: string;
+  url: string;
+  page_url: string;
+  captured_at: number;
+  label: string;
+  recommendation_error?: string;
+}
+
 export interface IssueDetails {
   issue: DetectedIssue;
   application_name: string;
   target_url: string;
   simulation: SimulationListItem;
-  /**
-   * Evidence is not part of the draft Detected Issue structure and no source records any,
-   * so this is always empty until the backend defines it.
-   */
-  evidence: string[];
-  /** Steps taken by the related agent in the related simulation. The draft has no step-to-issue link. */
+  evidence: IssueEvidence[];
   related_steps: JourneyStep[];
-  /** Demo recommendation, or null when none is available. */
   recommendation: string | null;
 }
 

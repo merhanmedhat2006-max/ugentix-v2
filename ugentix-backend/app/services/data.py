@@ -2,7 +2,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..engine import RECOMMENDATIONS
 from ai_engine.report import group_findings
 from ..errors import not_found
 from ..models import Application, Issue, Notification, Simulation, User
@@ -94,6 +93,8 @@ def ser_issue(i: Issue) -> dict:
         out["related_agent"] = i.related_agent
     if i.related_agents:
         out["related_agents"] = list(i.related_agents)
+    out["recommendation"] = i.recommendation
+    out["evidence"] = list(i.evidence or [])
     return out
 
 
@@ -160,11 +161,11 @@ def ser_report_details(s: Simulation, app: Application, issues: list[Issue]) -> 
         "actions": s.actions, "journey_steps": s.journey_steps, "feedback_messages": s.agent_feedback,
         "summary": s.report_summary,
         "agent_events": s.agent_events or [],
-        "recommendations": [{"issue_id": i.issue_id, "text": RECOMMENDATIONS[i.issue_type]} for i in issues if i.issue_type in RECOMMENDATIONS],
+        "recommendations": [{"issue_id": i.issue_id, "text": i.recommendation} for i in issues if i.recommendation],
     }
 
 
-def ser_live(s: Simulation) -> dict:
+def ser_live(s: Simulation, application_name: str = "") -> dict:
     agents = []
     for a in _enabled_agents(s):
         own = [j for j in s.journey_steps if j["agent_id"] == a["agent_id"]]
@@ -176,7 +177,8 @@ def ser_live(s: Simulation) -> dict:
             "current_page_url": last["page_url"] if last else None,
             "step_count": len(own),
         })
-    return {"simulation_id": s.simulation_id, "simulation_status": s.simulation_status, "agents": agents,
+    return {"simulation_id": s.simulation_id, "application_name": application_name,
+            "simulation_status": s.simulation_status, "agents": agents,
             "journey": s.journey_steps, "step_count": len(s.journey_steps), "issue_count": s.issue_count,
             "updated_at": iso(s.ended_at or _last_ts(s) or s.started_at)}
 
