@@ -36,8 +36,14 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="UGENTIX Backend", version="0.1.0", lifespan=lifespan,
               description="Backend for the UGENTIX frontend. Engine mode: %s." % settings.engine_mode)
-app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_credentials=False,
-                   allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(settings.cors_origins),
+    allow_origin_regex=settings.cors_origin_regex,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 register_error_handlers(app)
 for r in (auth.router, account.router, applications.router, tests.router, simulations.router, reports.router,
           market.router, intelligence.router, capabilities.router):

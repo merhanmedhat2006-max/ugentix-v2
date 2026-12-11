@@ -1,9 +1,9 @@
 /**
  * HTTP client for the UGENTIX backend. Used only by the real*Service files.
- * Base URL comes from VITE_API_URL (default http://localhost:8000). The access token is kept in sessionStorage,
- * or in localStorage when the user ticked "remember me".
+ * Requests use the current page origin so the packaged UI works on any host and port.
+ * The access token is kept in sessionStorage, or in localStorage when the user ticked "remember me".
  */
-export const API_URL: string = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+export const API_URL = '';
 
 const TOKEN_KEY = 'ugentix_access_token';
 

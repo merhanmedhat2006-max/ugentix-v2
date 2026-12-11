@@ -36,7 +36,7 @@ python -m uvicorn app.main:app --reload --port 8000   # "python -m" works even i
 1. Copy everything inside `frontend-integration/` over the frontend project (same paths). It replaces the eight
    `real*Service.ts` placeholders and adds `src/services/http.ts`, `src/services/errors.ts`, and `VITE_API_URL` typing.
 2. In the frontend `.env`: `VITE_AUTH_MODE=real`, `VITE_DATA_MODE=real`, `VITE_API_URL=http://localhost:8000`.
-3. `npm run dev` (port 5173 is already allowed by CORS; change `CORS_ORIGINS` for other origins).
+3. `npm run dev`. Local `localhost` and `127.0.0.1` origins are allowed on any port by default; set `CORS_ORIGINS` to an explicit comma-separated allowlist for a separately hosted frontend or deployment.
 
 Notes for the frontend: the token is stored by `http.ts` (sessionStorage, or localStorage with "remember me"). The current
 UI has no log-out button or route guard for real mode; call `clearToken()` from `services/http.ts` to log out. The
