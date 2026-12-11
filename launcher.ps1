@@ -1,4 +1,5 @@
 ﻿$ErrorActionPreference = 'Stop'
+$env:PYTHONUNBUFFERED = '1'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
@@ -71,8 +72,8 @@ Write-Host ""
 Say "[3/6] Dependencies (this takes a few minutes the first time)" "[3/6] الباكدجات (أول مرة بتاخد دقايق)"
 $deps = Join-Path $venv '.deps-ok'
 if (-not (Test-Path $deps)) {
-  & $py -m pip install --upgrade pip 2>&1 | Out-File -FilePath $log -Append -Encoding utf8
-  & $py -m pip install -r (Join-Path $app 'requirements.txt') 2>&1 | Out-File -FilePath $log -Append -Encoding utf8
+  & $py -m pip install --upgrade pip 2>&1 | Tee-Object -FilePath $log -Append
+  & $py -m pip install -r (Join-Path $app 'requirements.txt') 2>&1 | Tee-Object -FilePath $log -Append
   if ($LASTEXITCODE -ne 0) { Fail 'pip' 'pip install failed. Send me the last lines of launcher-log.txt.' 'تسطيب الباكدجات فشل. ابعتيلي آخر سطور launcher-log.txt.' }
   New-Item -ItemType File -Path $deps -Force | Out-Null
 }
@@ -83,7 +84,7 @@ Write-Host ""
 Say "[4/6] Chromium browser" "[4/6] متصفح كروميوم"
 $chrom = Join-Path $venv '.chromium-ok'
 if (-not (Test-Path $chrom)) {
-  & $py -m playwright install chromium 2>&1 | Out-File -FilePath $log -Append -Encoding utf8
+  & $py -m playwright install chromium 2>&1 | Tee-Object -FilePath $log -Append
   if ($LASTEXITCODE -ne 0) { Fail 'chromium' 'Chromium install failed. Send me the last lines of launcher-log.txt.' 'تنزيل المتصفح فشل. ابعتيلي آخر سطور launcher-log.txt.' }
   New-Item -ItemType File -Path $chrom -Force | Out-Null
 }
