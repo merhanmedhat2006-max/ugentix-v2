@@ -5,6 +5,7 @@ labelled synthetic payload whose result URLs are the local pages themselves. No 
 adapter only checks that *a* key is configured.
 """
 import json
+import os
 import unittest
 from unittest import mock
 
@@ -267,3 +268,42 @@ class ReportShapeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoreSynthesisPromptTests(unittest.TestCase):
+    def test_store_synthesis_prompt_contains_audit_and_numbered_sources(self):
+        from app.routers.market import store_analysis
+        from unittest.mock import Mock, patch
+        from types import SimpleNamespace
+        from ai_engine.llm.client import LLMConfig
+        fake_report = SimpleNamespace(status="ok", notes=[], rendered_sources=[SimpleNamespace(number=1,url="https://source.example/a",tier="primary",quality_words="Primary",retrieved_at="2026-12-12",verified=1,inferred=0,quality_note="",line=lambda: "1. https://source.example/a")], generated_at="now", store=None, brief=SimpleNamespace(product="Shop",category=""), sources=[], competitors=[], evidence=[])
+        fake_report.store = __import__("ai_engine.semantic.evidence", fromlist=["EvidenceStore"]).EvidenceStore()
+        class FakeMarket:
+            def research(self, brief):
+                from ai_engine.market.client import MarketReport
+                from ai_engine.market.client import MarketCapabilities, CapabilityEntry
+                caps = MarketCapabilities(entries=[CapabilityEntry("search:stub", "backend", "available", "stub")])
+                from ai_engine.semantic.evidence import EvidenceItem, EvidenceStore
+                item = EvidenceItem(id="e1", claim="Checkout friction in shops", source_url="https://source.example/a", retrieved_at="2026-12-12", confidence=0.8, status="verified")
+                fake = MarketReport(brief=brief,status="ok",store=EvidenceStore([item]),capabilities=caps)
+                fake.rendered_sources = [SimpleNamespace(number=1,url="https://source.example/a",tier="primary",quality_words="Primary",retrieved_at="2026-12-12",verified=1,inferred=0,quality_note="",line=lambda: "1. https://source.example/a")]
+                fake.status = "ok"
+                return fake
+            def close(self): pass
+        fake_app = SimpleNamespace(application_id="a", application_name="Shop", target_url="https://shop.example")
+        fake_db = Mock()
+        fake_db.scalars.return_value = []
+        fake_user = SimpleNamespace(user_id="u")
+        captured = {}
+        class FakeLLM:
+            ready=True
+            def __init__(self, config): pass
+            def complete_json(self, system, prompt, **kwargs):
+                captured["prompt"] = prompt
+                return {"analysis":"Observed checkout issue [1]."}
+        from contextlib import nullcontext
+        with patch.dict(os.environ, {"GEMINI_API_KEY":"stub-test-key"}), patch("app.routers.market.get_app", return_value=fake_app), patch("app.routers.market.user_sims", return_value=[]), patch("ai_engine.market.client.MarketIntelligence", return_value=FakeMarket()), patch("app.routers.market.LLMClient", FakeLLM):
+            result=store_analysis("a", user=fake_user, db=fake_db)
+        self.assertIn("audit_findings", captured["prompt"])
+        self.assertIn("numbered_sources", captured["prompt"])
+        self.assertEqual(result["market"]["synthesis"], "Observed checkout issue [1].")

@@ -17,6 +17,7 @@ from ai_engine.market.render import render_markdown
 from ai_engine.market.types import SearchUnavailable
 from ..models import Application, Issue, User
 from ..services.data import get_app, user_sims
+from ai_engine.llm.client import LLMClient, LLMConfig
 
 log = logging.getLogger("ugentix.market")
 router = APIRouter(prefix="/api/market", tags=["market"])
@@ -60,11 +61,38 @@ def store_analysis(application_id: str, user: User = Depends(current_user), db=D
             markdown = render_markdown(report) if report.status == "ok" else ""
         except Exception:
             markdown = ""
-        notes = report.notes if report.status == "ok" else ["Market research is unavailable. No market claims were generated."]
+        notes = list(report.notes) if report.status == "ok" else ["Market research is unavailable. No market claims were generated."]
+        source_rows = _sources(report)
+        synthesis = None
+        if report.status == "ok" and report.rendered_sources:
+            # Only pass actual audit findings and retrieved, numbered source material. The model may explain
+            # evidence and uncertainty, but it cannot create unsupported market claims.
+            try:
+                markdown = render_markdown(report)
+            except Exception:
+                markdown = ""
+            source_rows = _sources(report)
+            llm = LLMClient(LLMConfig.from_env())
+            if llm.ready:
+                prompt = ("Write a concise market/segment/competitor and usability/checkout/accessibility analysis "
+                          "using ONLY the supplied audit findings and numbered source records. Every factual claim "
+                          "must end with a source number like [1]. Never invent competitors, prices, segments, or "
+                          "claims absent from evidence. Clearly separate observed audit findings from sourced market "
+                          "facts and say when evidence is insufficient. Return JSON {analysis: string}.\n"
+                          + __import__("json").dumps({"audit_findings": issue_rows, "numbered_sources": source_rows,
+                                                       "source_report": markdown}, ensure_ascii=False))
+                try:
+                    answer = llm.complete_json("You are a cautious, source-grounded market analyst.", prompt, max_tokens=1200)
+                    synthesis = str(answer.get("analysis") or "").strip() or None
+                except Exception:
+                    log.exception("market synthesis model call failed")
+                    notes.append("The model analysis did not finish. Numbered source evidence is available below.")
+            else:
+                notes.append("Model synthesis is unavailable. Numbered source evidence is available below.")
         return {"application_id": application.application_id, "application_name": application.application_name,
                 "target_url": application.target_url, "run_id": finished.simulation_id if finished else None,
                 "run_status": finished.simulation_status if finished else None, "audit_findings": issue_rows,
-                "market": {"status": report.status, "markdown": markdown, "sources": _sources(report),
+                "market": {"status": report.status, "markdown": markdown, "synthesis": synthesis, "sources": source_rows if report.status == "ok" else _sources(report),
                            "notes": notes, "generated_at": report.generated_at}}
     except SearchUnavailable as exc:
         return {"application_id": application.application_id, "application_name": application.application_name,
