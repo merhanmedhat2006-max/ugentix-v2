@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+import json
+
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -44,6 +46,52 @@ def get_report(report_id: str, user: User = Depends(current_user), db: Session =
 def list_issues(user: User = Depends(current_user), db: Session = Depends(get_db)):
     names = {a.application_id: a.application_name for a in db.scalars(select(Application).where(Application.user_id == user.user_id))}
     return [{**ser_issue(i), "application_name": names.get(i.application_id, "")} for i in user_issues(db, user)]
+
+
+@router.get("/reports/{report_id}/evaluation/export")
+def export_evaluation(report_id: str, format: str = "json", user: User = Depends(current_user),
+                     db: Session = Depends(get_db)):
+    """Download the evaluation for one report as JSON or CSV.
+
+    The rows are exactly what the evaluation screen shows: one line per configuration with the metrics that were
+    actually computed for this run. A number the run could not establish is left empty rather than written as a
+    zero, and the method note travels with the file so a reader knows what was and was not measured.
+    """
+    from .intelligence import report_intelligence
+    bundle = report_intelligence(report_id, market=False, query="", budget_hours=40.0, user=user, db=db)
+    evaluation = (bundle or {}).get("evaluation") or {}
+    configs = evaluation.get("configurations") or evaluation.get("configs") or []
+    if not configs:
+        raise not_found("This report has no evaluation to export yet.")
+    stamp = (evaluation.get("generated_at") or "").replace(":", "-")
+    if format == "csv":
+        import csv
+        import io
+        columns = ["configuration", "description"]
+        for row in configs:
+            for key in (row.get("metrics") or {}):
+                if key not in columns:
+                    columns.append(key)
+        for row in configs:
+            for key in (row.get("plan") or {}):
+                name = f"plan_{key}"
+                if name not in columns:
+                    columns.append(name)
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=columns)
+        writer.writeheader()
+        for row in configs:
+            flat = {"configuration": row.get("name"), "description": row.get("description")}
+            flat.update({k: v for k, v in (row.get("metrics") or {}).items()})
+            flat.update({f"plan_{k}": v for k, v in (row.get("plan") or {}).items()})
+            writer.writerow({k: ("" if flat.get(k) is None else flat.get(k)) for k in columns})
+        body = buf.getvalue()
+        return Response(content=body, media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="ugentix-evaluation-{report_id}.csv"'})
+    payload = {"report_id": report_id, "evaluation": evaluation,
+               "limitations": evaluation.get("limitations"), "method": evaluation.get("method")}
+    return Response(content=json.dumps(payload, ensure_ascii=False, indent=2), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="ugentix-evaluation-{report_id}.json"'})
 
 
 @router.get("/issues/{issue_id}")

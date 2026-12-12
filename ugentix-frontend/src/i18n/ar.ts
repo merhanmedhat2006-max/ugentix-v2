@@ -1417,3 +1417,21 @@ Object.assign(AR_TEXT, {
   'Paste the product URL. UGENTIX tests it, researches its market, identifies likely customers and prepares a prioritized improvement and marketing plan. Only test sites you are authorized to test.': 'الصق رابط المنتج. يختبره UGENTIX، ويبحث سوقه، ويحدد العملاء المرجحين، ويجهز خطة تحسين وتسويق مرتبة حسب الأولوية. اختبر فقط المواقع المسموح لك باختبارها.',
   'Start full analysis': 'ابدأ التحليل الكامل',
 });
+
+Object.assign(AR_TEXT, {
+  'Report sections': 'أقسام التقرير',
+  'Each section links to the part of this page that answers it. A section with no data for this run says so.': 'كل قسم هنا بيوصل للجزء اللي بيجاوب عليه في الصفحة دي. القسم اللي مالوش بيانات في الجولة دي بيقول كده.',
+  'Product overview': 'نظرة عامة على المنتج',
+  'Product health': 'صحة المنتج',
+  'Issues and evidence': 'المشكلات والأدلة',
+  'User simulation': 'محاكاة المستخدمين',
+  'Behaviour graph and coverage': 'رسم السلوك والتغطية',
+  'Market intelligence': 'معلومات السوق',
+  'Optimisation plan and roadmap': 'خطة التحسين وخريطة الطريق',
+  'not available for this run': 'غير متاح في الجولة دي',
+});
+
+Object.assign(AR_TEXT, {
+  'Download CSV': 'تنزيل CSV',
+  'Download JSON': 'تنزيل JSON',
+});
