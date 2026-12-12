@@ -154,7 +154,10 @@ def _run(simulation_id: str) -> None:
             sim.report_summary = summary
             flag_modified(sim, "report_summary")
             db.commit()
-        _finish(db, sim, "failed" if stop.is_set() or (sim.report_summary or {}).get("incomplete") else "completed")
+        # A degraded but usable run keeps its evidence and its report: the incomplete flag on the summary says
+        # what fell short. "failed" is left for a user stop or a crash, so a transient provider failure no
+        # longer throws away a run that found real defects.
+        _finish(db, sim, "failed" if stop.is_set() else "completed")
     except Exception:
         log.exception("Simulation %s crashed", simulation_id)
         db.rollback()

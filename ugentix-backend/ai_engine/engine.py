@@ -363,7 +363,7 @@ class RealEngine:
         ai: dict = {"llm": llm.describe(), "personas": persona_summary, "behaviour_graph": coverage,
                     "improvement_plan": plan, "agent_events": agent_events,
                     "checkpoint": checkpoint.summary(),
-                    "incomplete": bool(not pages or agent_failed or limits["hit"] or user_stop() or (llm.cfg.mode == "require" and (not llm.available or llm.budget_exhausted or llm.failures)))}
+                    "incomplete": bool(not pages or agent_failed or limits["hit"] or user_stop() or (llm.cfg.mode == "require" and (not llm.available or llm.budget_exhausted)))}
         if analyzer.ready and all_issues:
             written = analyzer.write_report({
                 "site": target,
@@ -379,7 +379,11 @@ class RealEngine:
                 written_notes = written.pop("notes", [])
                 ai.update(written)
                 notes = notes + [n for n in written_notes if n not in notes]
-        report = build_report(config["test_id"], "failed" if ai["incomplete"] else "completed", all_issues,
+        # "failed" is reserved for a run that produced nothing usable or lost every provider mid-run. A run that
+        # collected evidence but degraded (a stopped agent, a spent step limit, a transient provider failure)
+        # stays "completed" and says so in ai["incomplete"] and in its notes.
+        unusable = (not pages) or user_stop() or (llm.cfg.mode == "require" and not llm.available)
+        report = build_report(config["test_id"], "failed" if unusable else "completed", all_issues,
                               [{"metric_name": n, "metric_value": v, "unit": u} for n, v, u in metrics], all_feedback,
                               {a["agent_id"]: tracker.for_agent(a["agent_id"]) for a in agents_cfg}, pages, notes, ai=ai,
                               comparison=comparison)

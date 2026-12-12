@@ -202,15 +202,18 @@ class BaseAgent:
         None means the LLM is not available: the caller falls back to its rule-based path.
         """
         if not self.decider:
-            if self.ctx.llm is not None and self.ctx.llm.cfg.mode == "require":
+            if self.ctx.llm is not None and self.ctx.llm.cfg.mode == "require" and not self.ctx.llm.available:
                 raise RuntimeError("Required LLM unavailable or budget exhausted")
             return None
         reply = self.decider.propose(objective, self.page_state(obs, objective, step, history, **extra))
         if reply is None:
             if self.ctx.llm is not None:
                 self.ctx.llm.fallback_steps += 1
-                if self.ctx.llm.cfg.mode == "require":
-                    raise RuntimeError("Required LLM did not return a usable decision")
+                # One failed decision is not the same as having no model: a rate-limited call that the
+                # provider manager could not retry inside its budget falls back to the rule-based path for
+                # that step, and the run records it. Only losing every provider stops the agent.
+                if self.ctx.llm.cfg.mode == "require" and not self.ctx.llm.available:
+                    raise RuntimeError("Required LLM unavailable: no provider answered")
             return None
         self.note_findings(obs, reply.findings)
         return self.choose_with_persona(reply, obs, step)
