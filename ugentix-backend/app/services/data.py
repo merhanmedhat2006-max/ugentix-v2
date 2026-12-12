@@ -128,6 +128,9 @@ def ser_sim_details(s: Simulation, app: Application, issues: list[Issue]) -> dic
         "finding_count": finding_count(issues),
         "performance_metrics": s.performance_metrics,
         "agent_feedback": s.agent_feedback,
+        # Re-test loop: the run this one repeats, and how the two compare when the runner computed it.
+        "previous_simulation_id": (s.test_configuration or {}).get("previous_simulation_id"),
+        "retest": (s.report_summary or {}).get("retest"),
     }
 
 

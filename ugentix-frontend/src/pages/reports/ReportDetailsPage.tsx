@@ -11,6 +11,7 @@ import { findingSentence, planTitle } from '../../i18n/findings';
 import { formatDateTime } from '../../lib/format';
 import { reportService } from '../../services/reports';
 import { IntelligencePanel } from './IntelligencePanel';
+import { RetestCard } from '../../components/reports/RetestCard';
 import { errorText } from '../../services/simulations';
 import '../../components/applications/applications.css';
 import '../../components/simulations/simulations.css';
@@ -110,6 +111,7 @@ export function ReportDetailsPage() {
         </div>
       </div>
 
+      <RetestCard simulationId={r.simulation_id} retest={(r as { retest?: import('../../components/reports/RetestCard').RetestBlock | null }).retest} ar={ar} />
       <Card title="What the test found">
         <dl className="sim-facts">
           <div className="sim-fact"><dt>Site</dt><dd><Link className="link" to={`/applications/${r.application_id}`}>{r.application_name}</Link></dd></div>

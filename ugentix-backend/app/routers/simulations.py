@@ -36,6 +36,24 @@ def live_snapshot(simulation_id: str, user: User = Depends(current_user), db: Se
     return ser_live(sim, _app(db, sim.application_id).application_name)
 
 
+@router.post("/simulations/{simulation_id}/retest", status_code=202)
+def retest_simulation(simulation_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Runs the same configuration again against the same product and compares the two sets of findings.
+
+    The new run carries ``previous_simulation_id`` in its configuration, so the runner stores the comparison
+    (fixed / unresolved / new / unverified) on the new report. Nothing about the earlier run is overwritten.
+    """
+    sim = get_sim(db, user, simulation_id)
+    if sim.simulation_status in ("queued", "running"):
+        raise ApiError(409, "still_running", "Wait for this run to finish before re-testing it.")
+    config = dict(sim.test_configuration or {})
+    if not config.get("selected_agents"):
+        raise ApiError(409, "not_retestable", "This run has no stored configuration to repeat.")
+    config["previous_simulation_id"] = sim.simulation_id
+    from .tests import _start
+    return _start(db, user, _app(db, sim.application_id), config)
+
+
 @router.post("/simulations/{simulation_id}/stop", status_code=202)
 def stop_simulation(simulation_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     sim = get_sim(db, user, simulation_id)

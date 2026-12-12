@@ -154,6 +154,24 @@ def _run(simulation_id: str) -> None:
             sim.report_summary = summary
             flag_modified(sim, "report_summary")
             db.commit()
+        # Re-test loop: when this run was started from an earlier one, compare the two sets of findings and keep
+        # the buckets on the summary, so the report can say fixed / unresolved / new / unverified.
+        previous_id = config.get("previous_simulation_id")
+        if previous_id:
+            previous_sim = db.get(Simulation, previous_id)
+            if previous_sim is not None and previous_sim.application_id == sim.application_id:
+                from ai_engine.intelligence.retest import compare
+                def _rows(simulation_id: str) -> list[dict]:
+                    return [{"code": i.code, "issue_type": i.issue_type, "page_url": i.page_url,
+                             "severity": i.severity, "description": i.description, "issue_id": i.issue_id}
+                            for i in db.scalars(select(Issue).where(Issue.simulation_id == simulation_id))]
+                pages = [s.get("page_url") for s in (sim.journey_steps or []) if s.get("page_url")]
+                summary = dict(sim.report_summary or {})
+                summary["retest"] = compare(_rows(previous_id), _rows(simulation_id), pages_visited=pages,
+                                            previous_label=previous_id, current_label=simulation_id)
+                sim.report_summary = summary
+                flag_modified(sim, "report_summary")
+                db.commit()
         # A degraded but usable run keeps its evidence and its report: the incomplete flag on the summary says
         # what fell short. "failed" is left for a user stop or a crash, so a transient provider failure no
         # longer throws away a run that found real defects.
