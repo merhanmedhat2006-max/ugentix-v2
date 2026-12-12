@@ -154,7 +154,18 @@ def build(findings: Sequence[dict], segments: Sequence[dict] = (), budget_hours:
     else:
         market_effect["reason"] = (f"the market words touched {market_effect['findings_touched']} defect(s) and "
                                    f"changed which fixes win the budget")
-    selected_rows.sort(key=lambda r: -r["value_per_hour"])
+    # A prerequisite must appear before the action that depends on it.
+    pending = sorted(selected_rows, key=lambda r: -r["value_per_hour"])
+    selected_rows = []
+    while pending:
+        done = {r["finding_id"] for r in selected_rows}
+        ready = next((r for r in pending if set(r["dependencies"]) <= done), None)
+        if ready is None:
+            notes.append("dependency cycle: execution order requires manual review")
+            selected_rows.extend(pending)
+            break
+        selected_rows.append(ready)
+        pending.remove(ready)
     order = {row["finding_id"]: i + 1 for i, row in enumerate(selected_rows)}
     for row in selected_rows:
         row["order"] = order[row["finding_id"]]
@@ -207,7 +218,7 @@ def build(findings: Sequence[dict], segments: Sequence[dict] = (), budget_hours:
                    "risk": round(solution.risk, 4), "feasible": solution.feasible},
         "selected": selected_rows,
         "left_out": left_out,
-        "uncovered_mandatory": list(solution.uncovered_mandatory),
+        "uncovered_mandatory": sorted(set(mandatory) - set(solution.selected)),
         "market_effect": market_effect,
         "alternatives": alternatives,
         "sensitivity": sens,

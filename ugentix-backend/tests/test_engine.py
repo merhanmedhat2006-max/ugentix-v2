@@ -8,13 +8,8 @@ from ai_engine.agents.goal_oriented import keywords
 from ai_engine.models import PageCheck, Step
 from ai_engine.security import UnsafeTarget, check_url
 
-try:
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        p.chromium.launch().close()
-    HAVE_BROWSER = True
-except Exception:  # pragma: no cover
-    HAVE_BROWSER = False
+from ai_engine.capabilities import browser_available
+HAVE_BROWSER = browser_available()
 
 
 class Sink:
@@ -24,7 +19,7 @@ class Sink:
     def agent_status(self, a, s): self.status[a] = s
     def action(self, agent_id, action_type, description, page_url, result, error_info=None):
         self.actions.append((agent_id, action_type, description, page_url, result, error_info))
-    def issue(self, t, d, sev, url, agent, code="", params=None):
+    def issue(self, t, d, sev, url, agent, code="", params=None, recommendation=None, evidence=None):
         self.issues.append((t, d, sev, url, agent)); return f"issue_{len(self.issues)}"
     def metric(self, n, v, u): self.metrics.append((n, v, u))
     def feedback(self, agent_id, t, d, ids=None, rec=None): self.feedback_items.append((agent_id, t, d, ids, rec))

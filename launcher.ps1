@@ -100,7 +100,7 @@ if (-not (Test-Path $envFile)) {
     Copy-Item $example $envFile
     Write-Host ""
     Say 'A settings file was created and is open in Notepad.' 'عملتلك ملف إعدادات وفتحته في المفكرة.'
-    Say 'Paste TAVILY_API_KEY and GROQ_API_KEY, save, close Notepad, then run this launcher again.' 'حطي TAVILY_API_KEY و GROQ_API_KEY، احفظي، اقفلي المفكرة، وشغّلي الملف تاني.'
+    Say 'Paste GEMINI_API_KEY first; optionally configure GROQ_API_KEY, GROQ_MODEL and TAVILY_API_KEY. Save and run again.' 'حطي GEMINI_API_KEY الأول، وممكن تضيفي GROQ_API_KEY و GROQ_MODEL و TAVILY_API_KEY. احفظي وشغلي تاني.'
     Start-Process notepad.exe $envFile -Wait
     exit 0
   }

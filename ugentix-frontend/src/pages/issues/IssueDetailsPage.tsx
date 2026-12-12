@@ -1,3 +1,4 @@
+import { EvidenceImage } from '../../components/issues/EvidenceImage';
 import { Link, useParams } from 'react-router-dom';
 import { BackLink } from '../../components/applications/DetailLists';
 import { SeverityBadge } from '../../components/applications/StatusBadges';
@@ -59,7 +60,7 @@ export function IssueDetailsPage() {
               ? <EmptyState title={ar ? 'لا توجد صورة محفوظة لهذه المشكلة' : 'No screenshot was captured for this finding'} description={ar ? 'لم تتضمن بيانات هذه الجولة لقطة شاشة؛ ستظهر الأدلة هنا في الجولات الجديدة التي تلتقطها.' : 'This run has no stored screenshot for this finding. New runs capture the page where the issue is detected.'} />
               : <div style={{ display: 'grid', gap: 'var(--space-4)' }}>{data.evidence.map((e) => (
                   <figure key={e.file} style={{ margin: 0 }}>
-                    <a href={e.url} target="_blank" rel="noreferrer"><img src={e.url} alt={ar ? 'لقطة شاشة للصفحة وقت اكتشاف المشكلة' : 'Screenshot of the page when the issue was detected'} style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} /></a>
+                    <EvidenceImage url={e.url} ar={ar} />
                     <figcaption className="settings-note">{e.label} · <a href={e.page_url} target="_blank" rel="noreferrer">{e.page_url}</a></figcaption>
                   </figure>
                 ))}</div>}

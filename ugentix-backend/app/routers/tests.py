@@ -41,6 +41,10 @@ def _require_browser() -> None:
 def _start(db: Session, user: User, app: Application, config: dict) -> dict:
     """Creates the simulation row for a validated configuration and starts the run."""
     _require_browser()
+    from ai_engine.llm.client import LLMConfig
+    llm = LLMConfig.from_env()
+    if llm.mode == "require" and not llm.ready:
+        raise ApiError(409, "llm_missing", "Configure Gemini or the fallback provider before starting an AI run.")
     test_id = new_id("test")
     enabled = [a for a in config["selected_agents"] if a.get("enabled", True)]
     with _SUBMIT_LOCK:
@@ -68,6 +72,7 @@ def _start(db: Session, user: User, app: Application, config: dict) -> dict:
 @router.post("", status_code=202)
 def submit_test(body: NewTestRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Validates a Test Configuration (INTERFACES.md 2.1), assigns test_id, creates the simulation and starts it."""
+    _require_browser()
     app = get_app(db, user, body.application_id)
     enabled = [a for a in body.test_configuration.selected_agents if a.enabled]
     if not enabled:
@@ -103,10 +108,10 @@ def derive_goals(target_url: str) -> list[str]:
         import httpx
         from html import unescape
         import re as _re
-        with httpx.Client(timeout=6.0, follow_redirects=True,
+        with httpx.Client(timeout=6.0, follow_redirects=False,
                           headers={"User-Agent": "UGENTIX/0.1 (usability check)"}) as client:
             page = client.get(target_url)
-        if page.status_code >= 400:
+        if page.status_code >= 300:
             return generic
         title = _re.search(r"<title[^>]*>(.*?)</title>", page.text, _re.S | _re.I)
         heading = _re.search(r"<h1[^>]*>(.*?)</h1>", page.text, _re.S | _re.I)
@@ -129,6 +134,7 @@ def derive_goals(target_url: str) -> list[str]:
 @router.post("/quick", status_code=202)
 def submit_quick_test(body: QuickTestRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Start a test from a name and a URL. The backend picks the visitors, the goals and every setting."""
+    _require_browser()
     if settings.engine_mode == "real":
         try:
             check_url(body.target_url, settings.allow_private_targets)
@@ -137,12 +143,14 @@ def submit_quick_test(body: QuickTestRequest, user: User = Depends(current_user)
     app = db.scalar(select(Application).where(Application.user_id == user.user_id,
                                               Application.target_url == body.target_url))
     if app is None:
-        app = Application(user_id=user.user_id, application_name=body.application_name,
+        app = Application(user_id=user.user_id, application_name=body.application_name or (__import__("urllib.parse", fromlist=["urlsplit"]).urlsplit(body.target_url).hostname or "Product")[:80],
                           target_url=body.target_url, description="")
         db.add(app)
         db.commit()
     config = {
         "target_url": body.target_url,
+        "market_research": body.market_research,
+        "market_query": body.market_query,
         "selected_agents": [{"agent_id": agent_id, "agent_type": agent_type, "agent_settings": {}, "enabled": True}
                             for agent_id, agent_type in DEFAULT_VISITORS],
         "testing_goals": derive_goals(body.target_url),

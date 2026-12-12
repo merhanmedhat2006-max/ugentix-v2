@@ -16,7 +16,6 @@ import '../../components/applications/applications.css';
  */
 export function NewTestPage() {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [maxPages, setMaxPages] = useState('');
   const [minutes, setMinutes] = useState('');
@@ -26,7 +25,6 @@ export function NewTestPage() {
 
   function validate(): boolean {
     const next: { name?: string; url?: string } = {};
-    if (!name.trim()) next.name = 'Give the site a name you will recognise later.';
     const target = url.trim();
     if (!target) next.url = 'Paste the address of the page to test.';
     else if (!/^https?:\/\//i.test(target)) next.url = 'The address must start with http:// or https://';
@@ -40,7 +38,7 @@ export function NewTestPage() {
     setSubmitError(undefined);
     try {
       const result = await testService.submitQuickTest({
-        application_name: name.trim(),
+        application_name: new URL(url.trim()).hostname.slice(0, 80),
         target_url: url.trim(),
         ...(maxPages ? { max_pages: Number(maxPages) } : {}),
         ...(minutes ? { time_budget_minutes: Number(minutes) } : {}),
@@ -59,21 +57,12 @@ export function NewTestPage() {
       <div className="page-head">
         <div>
           <h1>Start a test</h1>
-          <p>Name the site, paste its address, and the run does the rest: it opens the site like a real visitor, tries what a visitor would try, and reports what got in the way.</p>
+          <p>Paste the product URL. UGENTIX tests it, researches its market, identifies likely customers and prepares a prioritized improvement and marketing plan. Only test sites you are authorized to test.</p>
         </div>
       </div>
       <CapabilityNotice />
       <Card padding="lg">
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
-          <Input
-            label="What should we call this site?"
-            name="application_name"
-            placeholder="My shop"
-            value={name}
-            error={errors.name}
-            maxLength={80}
-            onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }}
-          />
           <Input
             label="Address of the page to test"
             name="target_url"
@@ -85,7 +74,7 @@ export function NewTestPage() {
           />
           {submitError && <Alert tone="error">{submitError}</Alert>}
           <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <Button onClick={start} loading={busy} disabled={busy} icon="newTest">Start the test</Button>
+            <Button onClick={start} loading={busy} disabled={busy} icon="newTest">Start full analysis</Button>
             <span className="settings-note" style={{ margin: 0 }}>A run takes a few minutes. You can leave this page.</span>
           </div>
           <details className="ux-details">

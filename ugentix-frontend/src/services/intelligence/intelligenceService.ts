@@ -104,6 +104,7 @@ export interface IntelligenceBundle {
   application_name?: string;
   generated_at: string;
   target_url: string;
+  strategy?: { status: string; reason?: string; limitation?: string; sections?: Record<string, { text: string; evidence_ids: string[]; finding_ids: string[] }[]> };
   graph: GraphRead;
   market: MarketRead;
   plan: PlanRead;

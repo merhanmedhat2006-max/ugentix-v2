@@ -3,6 +3,13 @@
 # One process serves the API and the built UI on 7860, which is the port a Docker Space expects.
 # No secret is baked in: every key comes from the Space's secrets at run time.
 
+FROM node:22-slim AS ui
+WORKDIR /ui
+COPY ugentix-frontend/package*.json ./
+RUN npm ci
+COPY ugentix-frontend/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -33,6 +40,7 @@ RUN pip install --no-cache-dir -r /app/ugentix-backend/requirements.txt \
 
 # The app, with the built UI already inside ugentix-backend/frontend_dist (see DEPLOY-HF.md).
 COPY ugentix-backend /app/ugentix-backend
+COPY --from=ui /ui/dist /app/ugentix-backend/frontend_dist
 
 RUN mkdir -p /data \
     && useradd --create-home --uid 1000 user \

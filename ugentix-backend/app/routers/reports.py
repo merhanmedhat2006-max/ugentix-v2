@@ -56,7 +56,7 @@ def get_issue(issue_id: str, user: User = Depends(current_user), db: Session = D
     return {"issue": ser_issue(issue), "application_name": app.application_name, "target_url": app.target_url,
         "simulation": ser_sim_item(sim, app),
         "evidence": [{"type": item.get("type"), "file": item.get("file"), "url": f"/api/issues/{issue_id}/evidence/{item.get('file')}",
-                      "page_url": item.get("page_url"), "captured_at": item.get("captured_at"), "label": item.get("label")}
+                      "page_url": item.get("page_url"), "captured_at": item.get("captured_at"), "label": item.get("label"), "highlighted": item.get("highlighted"), "recommendation_error": item.get("recommendation_error")}
                      for item in (issue.evidence or []) if item.get("file")],
         "related_steps": [s for s in sim.journey_steps if s["agent_id"] == issue.related_agent],
         "recommendation": issue.recommendation,

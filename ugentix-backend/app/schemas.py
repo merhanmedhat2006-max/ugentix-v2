@@ -174,6 +174,8 @@ class NewTestConfiguration(BaseModel):
     selected_agents: list[AgentConfiguration] = Field(min_length=1, max_length=4)
     testing_goals: list[str] = Field(default_factory=list, max_length=20)
     simulation_settings: dict[str, Any] = Field(default_factory=dict)
+    market_research: bool = False
+    market_query: str = Field(default="", max_length=300)
 
     @field_validator("target_url")
     @classmethod
@@ -194,9 +196,11 @@ class NewTestRequest(BaseModel):
 class QuickTestRequest(BaseModel):
     """The short form: a name and a URL. Everything else the engine needs, it decides itself."""
 
-    application_name: str = Field(min_length=1, max_length=80)
+    application_name: str = Field(default="", max_length=80)
     target_url: str
     # Optional, collapsed under "Options" in the form: left empty, the engine's defaults apply.
+    market_research: bool = True
+    market_query: str = Field(default="", max_length=300)
     max_pages: int | None = Field(default=None, ge=1, le=20)
     time_budget_minutes: int | None = Field(default=None, ge=1, le=15)
 
@@ -204,8 +208,6 @@ class QuickTestRequest(BaseModel):
     @classmethod
     def _name(cls, v: str) -> str:
         v = v.strip()
-        if not v:
-            raise ValueError("A name is required.")
         return v
 
     @field_validator("target_url")

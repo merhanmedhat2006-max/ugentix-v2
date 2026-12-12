@@ -134,7 +134,27 @@ def _run(simulation_id: str) -> None:
         config = {**sim.test_configuration, "test_id": sim.test_id}
         stop = _STOP_FLAGS[simulation_id]
         get_engine().run(config, DbSink(db, sim), stop.is_set)
-        _finish(db, sim, "failed" if stop.is_set() else "completed")
+        if not stop.is_set() and config.get("market_research", False):
+            from ..routers.intelligence import _market, _steps, _findings
+            from ..models import Application
+            from ai_engine.intelligence import analyse
+            application = db.get(Application, sim.application_id)
+            query = config.get("market_query") or f"{application.application_name} competitors customer needs pricing reviews"
+            evidence, meta = _market(application, query, application.application_name)
+            summary = dict(sim.report_summary or {})
+            findings, _ = _findings(sim, list(db.scalars(select(Issue).where(Issue.simulation_id == simulation_id))))
+            steps = _steps(sim)
+            bundle = analyse({"target_url": config["target_url"], "pages": summary.get("pages") or sorted({s["page_url"] for s in steps if s["page_url"]}), "steps": steps, "findings": findings}, market_evidence=evidence, product=application.application_name, budget_hours=float(config.get("simulation_settings", {}).get("plan_budget_hours", 40)))
+            bundle["market_request"] = meta
+            from ai_engine.intelligence.strategy import build as build_strategy
+            bundle["strategy"] = build_strategy(application.application_name, config["target_url"], evidence, findings, bundle["plan"])
+            summary["intelligence"] = bundle
+            if meta.get("status") != "ok" or not evidence or bundle["strategy"]["status"] != "computed":
+                summary["incomplete"] = True
+            sim.report_summary = summary
+            flag_modified(sim, "report_summary")
+            db.commit()
+        _finish(db, sim, "failed" if stop.is_set() or (sim.report_summary or {}).get("incomplete") else "completed")
     except Exception:
         log.exception("Simulation %s crashed", simulation_id)
         db.rollback()

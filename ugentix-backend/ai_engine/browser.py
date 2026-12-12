@@ -115,7 +115,12 @@ class BrowserSession:
                 except OSError: pass
         self.evidence_dir.mkdir(parents=True, exist_ok=True)
         self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch(headless=self.headless, args=["--no-sandbox"])
+        from .capabilities import chromium_executable
+        try:
+            self._browser = self._pw.chromium.launch(headless=self.headless, executable_path=chromium_executable())
+        except Exception:
+            self._pw.stop()
+            raise
         restored = None
         if self.storage_state_path:
             try:

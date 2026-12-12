@@ -1,3 +1,4 @@
+import { EvidenceImage } from '../../components/issues/EvidenceImage';
 import { Link, useParams } from 'react-router-dom';
 import { BackLink } from '../../components/applications/DetailLists';
 import { SeverityBadge, SimulationStatusBadge } from '../../components/applications/StatusBadges';
@@ -53,6 +54,7 @@ const CLASSIFICATION: Record<string, [string, string]> = {
 interface Finding {
   finding_id: string;
   issue_ids?: string[];
+  screenshots?: {url:string; label?:string; page_url?:string}[];
   issue_type: string;
   severity: string;
   description: string;
@@ -197,7 +199,7 @@ export function ReportDetailsPage() {
                 </div>
                 {!ar && (point.evidence || point.detail) && (
                   <details className="ux-details">
-                    <summary>Evidence</summary>
+                    <summary>{ar ? 'صور وأدلة المشكلة' : 'Screenshots & evidence'}</summary>
                     <p className="settings-note" style={{ margin: 0 }}>{text(point.evidence || point.detail)}</p>
                   </details>
                 )}
@@ -254,7 +256,8 @@ export function ReportDetailsPage() {
                   {findingSentence(finding.code ?? '', finding.params, ar, text(finding.description)) || text(finding.description)}
                 </p>
                 <details className="ux-details">
-                  <summary>Evidence</summary>
+                  <summary>{ar ? 'صور وأدلة المشكلة' : 'Screenshots & evidence'}</summary>
+                  {finding.screenshots?.length ? finding.screenshots.map(e => <figure key={e.url} style={{margin:'8px 0'}}><EvidenceImage url={e.url} ar={ar}/><figcaption>{e.label} · {e.page_url}</figcaption></figure>) : <p>{ar ? 'لا توجد صورة محفوظة؛ راجع الأدلة التقنية.' : 'No screenshot saved; see technical evidence.'}</p>}
                   {finding.related_agents && finding.related_agents.length > 0 && (
                     <p className="settings-note" style={{ margin: '0 0 6px' }}>
                       {ar

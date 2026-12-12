@@ -73,6 +73,8 @@ class BaseAgent:
 
     def run(self) -> None:
         """LLM-driven when a model is configured, rule-based otherwise."""
+        if not self.llm_on and self.ctx.llm is not None and self.ctx.llm.cfg.mode == "require":
+            raise RuntimeError("Required LLM unavailable or budget exhausted")
         return self.run_llm() if self.llm_on else self.run_rules()
 
     def run_llm(self) -> None:  # pragma: no cover - implemented by each agent
@@ -200,11 +202,15 @@ class BaseAgent:
         None means the LLM is not available: the caller falls back to its rule-based path.
         """
         if not self.decider:
+            if self.ctx.llm is not None and self.ctx.llm.cfg.mode == "require":
+                raise RuntimeError("Required LLM unavailable or budget exhausted")
             return None
         reply = self.decider.propose(objective, self.page_state(obs, objective, step, history, **extra))
         if reply is None:
             if self.ctx.llm is not None:
                 self.ctx.llm.fallback_steps += 1
+                if self.ctx.llm.cfg.mode == "require":
+                    raise RuntimeError("Required LLM did not return a usable decision")
             return None
         self.note_findings(obs, reply.findings)
         return self.choose_with_persona(reply, obs, step)

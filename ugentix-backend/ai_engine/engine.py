@@ -167,6 +167,7 @@ class RealEngine:
             return limits["hit"] is not None
 
         notes: list[str] = []
+        agent_failed = False
         if llm.cfg.ready:
             notes.append(f"LLM-driven run: {llm.cfg.provider}/{llm.cfg.model} chose each agent's next step, and the issue "
                          f"analysis, feedback and report text were written by the model. Page measurements (load time, "
@@ -210,7 +211,7 @@ class RealEngine:
                     pass
             for idx, a in enumerate(agents_cfg):
                 agent_id, agent_type = a["agent_id"], a["agent_type"]
-                if should_stop():
+                if should_stop() or (agent_failed and llm.cfg.mode == "require"):
                     for rest in agents_cfg[idx:]:
                         sink.agent_status(rest["agent_id"], "stopped")
                     break
@@ -235,6 +236,7 @@ class RealEngine:
                 try:
                     agent.run()
                 except Exception as e:  # one agent crashing must not kill the whole simulation
+                    agent_failed = True
                     log.exception("Agent %s crashed", agent_id)
                     tracker.record(agent_id, "agent_error", f"{agent_type} stopped unexpectedly", target, False, "AGENT_CRASHED", str(e)[:200])
                     notes.append(f"{agent_type} stopped early because of an internal error: {str(e)[:120]}")
@@ -292,9 +294,11 @@ class RealEngine:
                 for ftype, text, ids, rec in feedback_items:
                     sink.feedback(agent_id, ftype, text, ids, rec)
                     all_feedback.append({"agent_id": agent_id, "feedback_type": ftype, "feedback_description": text})
-                sink.agent_status(agent_id, "stopped" if user_stop() else "finished")
+                sink.agent_status(agent_id, "stopped" if user_stop() or agent_failed else "finished")
                 # last safe checkpoint: this agent's memory, persona state, the graph and the browser session
                 try:
+                    if agent_failed:
+                        raise RuntimeError("Agent did not complete; checkpoint not advanced")
                     checkpoint.complete_agent(
                         agent_id,
                         memory={"visited_pages": list(ctx.visited_pages), "checks": len(ctx.checks),
@@ -312,7 +316,7 @@ class RealEngine:
                 except Exception as exc:  # a checkpoint that cannot be written must not fail the simulation
                     log.warning("checkpoint save failed: %s", exc)
                     notes.append(f"The run's checkpoint could not be saved ({str(exc)[:100]}), so it cannot be resumed.")
-                if should_stop():
+                if should_stop() or (agent_failed and llm.cfg.mode == "require"):
                     for rest in agents_cfg[idx + 1:]:
                         sink.agent_status(rest["agent_id"], "stopped")
                     break
@@ -359,7 +363,7 @@ class RealEngine:
         ai: dict = {"llm": llm.describe(), "personas": persona_summary, "behaviour_graph": coverage,
                     "improvement_plan": plan, "agent_events": agent_events,
                     "checkpoint": checkpoint.summary(),
-                    "incomplete": bool(llm.cfg.mode == "require" and not llm.available)}
+                    "incomplete": bool(not pages or agent_failed or limits["hit"] or user_stop() or (llm.cfg.mode == "require" and (not llm.available or llm.budget_exhausted or llm.failures)))}
         if analyzer.ready and all_issues:
             written = analyzer.write_report({
                 "site": target,
@@ -375,7 +379,7 @@ class RealEngine:
                 written_notes = written.pop("notes", [])
                 ai.update(written)
                 notes = notes + [n for n in written_notes if n not in notes]
-        report = build_report(config["test_id"], "failed" if user_stop() else "completed", all_issues,
+        report = build_report(config["test_id"], "failed" if ai["incomplete"] else "completed", all_issues,
                               [{"metric_name": n, "metric_value": v, "unit": u} for n, v, u in metrics], all_feedback,
                               {a["agent_id"]: tracker.for_agent(a["agent_id"]) for a in agents_cfg}, pages, notes, ai=ai,
                               comparison=comparison)
@@ -383,7 +387,7 @@ class RealEngine:
             sink.report(report["summary"])
         # A run that finished normally has nothing left to resume: keep the file only when it did not.
         finished_all = all(a["agent_id"] in checkpoint.completed_agents for a in agents_cfg)
-        if run_key and finished_all and not user_stop() and not limits["hit"]:
+        if run_key and finished_all and not user_stop() and not ai["incomplete"]:
             try:
                 store.delete(run_key)
             except OSError:

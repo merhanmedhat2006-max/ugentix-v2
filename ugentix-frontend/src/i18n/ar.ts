@@ -1397,3 +1397,23 @@ Object.assign(AR_TEXT, {
 Object.assign(AR_TEXT, {
   'Market search is unavailable because no search provider is configured. The audit findings below remain available, but no market claims were generated.': 'تعذر البحث في السوق لعدم إعداد مزود بحث. تظل نتائج الفحص أدناه متاحة، لكن لم تُنشأ ادعاءات عن السوق.',
 });
+
+Object.assign(AR_TEXT, {
+  'Market research is unavailable. No market claims were generated.': 'أبحاث السوق غير متاحة الآن، ولم تُنشأ أي ادعاءات عن السوق.',
+  'Insufficient evidence.': 'الأدلة غير كافية.',
+  'Partial plan — some sections lack evidence': 'خطة جزئية — بعض الأقسام تفتقر إلى الأدلة',
+  'Recommendations to validate with customers': 'توصيات تحتاج تحققًا من العملاء',
+  'Ideal customers & marketing plan': 'العميل المثالي وخطة التسويق',
+  'No evidence-linked strategy for this run.': 'لا توجد خطة تسويق مرتبطة بالأدلة لهذه الجولة.',
+  'Ideal customer profile': 'العميل المثالي', 'Competitors': 'المنافسون', 'Positioning': 'التموضع',
+  'Unique selling proposition': 'عرض البيع الفريد', 'Pricing': 'التسعير', 'Marketing channels': 'قنوات التسويق',
+  'Content': 'المحتوى', 'SEO': 'تحسين محركات البحث', '30/60/90 day roadmap': 'خطة ٣٠/٦٠/٩٠ يومًا',
+  'Success metrics': 'مؤشرات النجاح',
+  'Screenshots & evidence': 'صور وأدلة المشكلة',
+  'No screenshot saved; see technical evidence.': 'لا توجد صورة محفوظة؛ راجع الأدلة التقنية.',
+});
+
+Object.assign(AR_TEXT, {
+  'Paste the product URL. UGENTIX tests it, researches its market, identifies likely customers and prepares a prioritized improvement and marketing plan. Only test sites you are authorized to test.': 'الصق رابط المنتج. يختبره UGENTIX، ويبحث سوقه، ويحدد العملاء المرجحين، ويجهز خطة تحسين وتسويق مرتبة حسب الأولوية. اختبر فقط المواقع المسموح لك باختبارها.',
+  'Start full analysis': 'ابدأ التحليل الكامل',
+});

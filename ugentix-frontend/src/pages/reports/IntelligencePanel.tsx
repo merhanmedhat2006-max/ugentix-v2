@@ -62,6 +62,14 @@ export function IntelligencePanel({ reportId, applicationName, ar }: { reportId:
 
   return (
     <>
+      <Card title={ar ? 'العميل المثالي وخطة التسويق' : 'Ideal customers & marketing plan'}>
+        {!bundle.strategy?.sections ? <p>{bundle.strategy?.reason || (ar ? 'لا توجد خطة موثقة لهذه الجولة' : 'No evidence-linked strategy for this run.')}</p> : <>
+          <p>{bundle.strategy.status === 'partial' ? (ar ? 'خطة جزئية — الأدلة غير كافية لبعض الأقسام' : 'Partial plan — some sections lack evidence') : (ar ? 'توصيات تحتاج تحققًا من العملاء' : 'Recommendations to validate with customers')}</p>
+          {Object.entries(bundle.strategy.sections).map(([key, rows]) => <details key={key} open={key === 'icp' || key === 'roadmap'} className="ux-details"><summary>{({icp:'Ideal customer profile', competitors:'Competitors', positioning:'Positioning', usp:'Unique selling proposition', pricing:'Pricing', channels:'Marketing channels', content:'Content', seo:'SEO', roadmap:'30/60/90 day roadmap', kpis:'Success metrics'} as Record<string,string>)[key] || key}</summary>
+            {rows.length === 0 ? <p>Insufficient evidence.</p> : <ul>{rows.map((row, i) => <li key={i}>{row.text}<div>{row.evidence_ids.map(id => { const e = market.evidence?.find(x => x.id === id); return e && /^https?:\/\//i.test(e.url) ? <a key={id} href={e.url} target="_blank" rel="noreferrer" style={{marginRight:8}}>{e.title || id}</a> : null; })}</div><div>{row.finding_ids.map(id => <a key={id} href={`/issues/${encodeURIComponent(id)}`} style={{marginRight:8}}>Related issue {id}</a>)}</div></li>)}</ul>}
+          </details>)}
+        </>}
+      </Card>
       <Card title={ar ? 'كيف يرتبط الموقع ببعضه' : 'How the site is wired'}>
         <dl className="sim-facts">
           <div className="sim-fact"><dt>{ar ? 'صفحات وأزرار في الرسم' : 'Pages and controls in the graph'}</dt><dd>{graph.graph?.nodes ?? 0}</dd></div>

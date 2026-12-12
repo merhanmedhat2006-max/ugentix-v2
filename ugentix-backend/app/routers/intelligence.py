@@ -21,7 +21,6 @@ from ai_engine.report import group_findings
 log = logging.getLogger("ugentix.intelligence")
 router = APIRouter(prefix="/api", tags=["intelligence"])
 
-_CACHE: dict[tuple, dict] = {}
 
 
 def _steps(sim) -> list[dict]:
@@ -77,12 +76,10 @@ def _market(application: Application, query: str, product: str) -> tuple[list[di
     from ai_engine.market.client import MarketBrief, MarketIntelligence
     from ai_engine.market.types import SearchUnavailable
 
-    key = ("market", query, product)
-    if key in _CACHE:
-        return _CACHE[key]
+    client = None
     try:
         client = MarketIntelligence()
-        brief = MarketBrief(product=product, queries=[query], max_sources=6)
+        brief = MarketBrief(product=product, queries=[query, f"{product} customer reviews complaints", f"{product} alternatives features pricing", f"{product} customer needs marketing channels"], max_sources=12)
         report = client.research(brief)
         rows = _evidence(report)
         meta = {"status": report.status, "sources_read": sum(1 for s in report.sources if s.ok),
@@ -92,7 +89,9 @@ def _market(application: Application, query: str, product: str) -> tuple[list[di
     except Exception as exc:
         log.warning("market layer failed: %s", exc)
         rows, meta = [], {"status": "failed", "reason": type(exc).__name__, "detail": str(exc)[:160]}
-    _CACHE[key] = (rows, meta)
+    finally:
+        if client is not None:
+            client.close()
     return rows, meta
 
 
@@ -111,6 +110,8 @@ def report_intelligence(report_id: str, market: bool = False, query: str = "", b
     findings, source = _findings(sim, issues)
     steps = _steps(sim)
     summary = sim.report_summary or {}
+    if not market and summary.get("intelligence"):
+        return {**summary["intelligence"], "report_id": report_id, "simulation_id": sim_id, "application_name": application.application_name, "findings_source": source}
     pages = list(summary.get("pages") or []) or sorted({s["page_url"] for s in steps if s["page_url"]})
 
     evidence: list[dict] = []
@@ -123,6 +124,9 @@ def report_intelligence(report_id: str, market: bool = False, query: str = "", b
                       "budget_minutes": 10.0},
                      market_evidence=evidence, market_questions=questions, product=application.application_name,
                      budget_hours=float(budget_hours))
+    if market:
+        from ai_engine.intelligence.strategy import build as build_strategy
+        bundle["strategy"] = build_strategy(application.application_name, application.target_url, evidence, findings, bundle["plan"])
     bundle["report_id"] = report_id
     bundle["simulation_id"] = sim_id
     bundle["application_name"] = application.application_name

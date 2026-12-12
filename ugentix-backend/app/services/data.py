@@ -155,11 +155,18 @@ def ser_report_item(s: Simulation, app: Application, issues: list[Issue]) -> dic
 
 
 def ser_report_details(s: Simulation, app: Application, issues: list[Issue]) -> dict:
+    summary = dict(s.report_summary or {})
+    findings = summary.get("findings") or group_findings([ser_issue(i) for i in issues])
+    by_id = {i.issue_id: i for i in issues}
+    summary["findings"] = [{**f, "screenshots": [
+        {"url": f"/api/issues/{iid}/evidence/{e['file']}", "label": e.get("label"), "page_url": e.get("page_url")}
+        for iid in (f.get("issue_ids") or [f.get("finding_id")]) if iid in by_id
+        for e in (by_id[iid].evidence or []) if e.get("file")][:6]} for f in findings]
     return {
         **ser_report_item(s, app, issues),
         "test_configuration": _config(s), "agent_run_status": s.agent_run_status,
         "actions": s.actions, "journey_steps": s.journey_steps, "feedback_messages": s.agent_feedback,
-        "summary": s.report_summary,
+        "summary": summary,
         "agent_events": s.agent_events or [],
         "recommendations": [{"issue_id": i.issue_id, "text": i.recommendation} for i in issues if i.recommendation],
     }

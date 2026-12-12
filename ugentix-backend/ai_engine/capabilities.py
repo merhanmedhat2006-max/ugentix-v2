@@ -22,6 +22,10 @@ BROWSER_REQUIRED_MESSAGE_AR = (
 )
 
 
+def chromium_executable() -> str | None:
+    return os.environ.get("UGENTIX_CHROMIUM_EXECUTABLE") or None
+
+
 @lru_cache(maxsize=1)
 def _playwright_state() -> tuple[bool, str]:
     """(installed, reason). Importing is not enough: the browser binary is a separate download."""
@@ -33,7 +37,9 @@ def _playwright_state() -> tuple[bool, str]:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as pw:
-            path = pw.chromium.executable_path
+            path = chromium_executable() or pw.chromium.executable_path
+            if path and os.path.isfile(path):
+                pw.chromium.launch(executable_path=chromium_executable(), headless=True).close()
     except Exception as exc:
         return False, f"playwright is installed but chromium is not available ({exc.__class__.__name__})"
     if not path or not os.path.exists(path):
